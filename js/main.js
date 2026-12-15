@@ -31,9 +31,13 @@ const CONTACT_EMAIL = 'sales@designracking.com';   // where planner quotes go
   const menu = $('#menu');
   const burger = $('[data-menu-open]');
   if (!menu || !burger) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let returnFocus = null;
+  let closing = null;
 
   function openMenu() {
+    if (closing) { closing.cancel(); closing = null; }
+    menu.style.pointerEvents = '';
     returnFocus = document.activeElement;
     menu.hidden = false;
     burger.setAttribute('aria-expanded', 'true');
@@ -43,11 +47,25 @@ const CONTACT_EMAIL = 'sales@designracking.com';   // where planner quotes go
 
   /* keepFocus: true when the item takes the person somewhere else */
   function closeMenu(keepFocus) {
-    if (menu.hidden) return;
-    menu.hidden = true;
+    if (menu.hidden || closing) return;
     burger.setAttribute('aria-expanded', 'false');
     document.documentElement.style.overflow = '';
     if (!keepFocus && returnFocus) returnFocus.focus();
+    if (reduceMotion.matches || !menu.animate) {
+      menu.hidden = true;
+      return;
+    }
+    /* Leave the way it came in: up and out, a little faster */
+    menu.style.pointerEvents = 'none';
+    closing = menu.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }],
+      { duration: 180, easing: 'cubic-bezier(.23, 1, .32, 1)' }
+    );
+    closing.onfinish = () => {
+      menu.hidden = true;
+      menu.style.pointerEvents = '';
+      closing = null;
+    };
   }
 
   burger.addEventListener('click', openMenu);
@@ -91,6 +109,9 @@ if (document.body.classList.contains('home')) {
   (() => {
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const canAnimate = () => !reduceMotion.matches && typeof Element.prototype.animate === 'function';
+    const EASE_OUT = 'cubic-bezier(.23, 1, .32, 1)';
 
     /* Planner links follow the PLANNER setting -------------------------------- */
     $$('a[href^="planner.html"]').forEach((link) => {
@@ -107,17 +128,64 @@ if (document.body.classList.contains('home')) {
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
+    /* Sliding underline ----------------------------------------------------------
+       One line per group of choices. It sits under the chosen one and slides to
+       the next choice. Its size and place come from the chosen button. */
+    function slideLine(group, getChosen) {
+      const line = $('.slide-line', group);
+      if (!line) return () => {};
+      function place(animate) {
+        const chosen = getChosen();
+        const box = group.getBoundingClientRect();
+        const rect = chosen && chosen.getBoundingClientRect();
+        if (!rect || !rect.width || !box.width) return;
+        const x = rect.left - box.left + group.scrollLeft - group.clientLeft;
+        const y = rect.bottom - box.top + group.scrollTop - group.clientTop - 2;
+        if (!animate) line.style.transition = 'none';
+        line.style.transform = `translate(${x}px, ${y}px) scaleX(${rect.width})`;
+        if (!animate) {
+          line.getBoundingClientRect(); /* apply the jump before turning sliding back on */
+          line.style.transition = '';
+        }
+      }
+      group.classList.add('has-line');
+      place(false);
+      if ('ResizeObserver' in window) new ResizeObserver(() => place(false)).observe(group);
+      window.addEventListener('resize', () => place(false));
+      if (document.fonts) document.fonts.ready.then(() => place(false));
+      return place;
+    }
+
     /* Rack type tabs ------------------------------------------------------------ */
     const tablist = $('[data-tabs]');
     const tabs = $$('[role="tab"]', tablist);
+    const placeTabLine = slideLine(tablist, () => $('[aria-selected="true"]', tablist));
 
     function selectTab(tab) {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      let shown = null;
       tabs.forEach((other) => {
         const selected = other === tab;
         other.setAttribute('aria-selected', String(selected));
         other.tabIndex = selected ? 0 : -1;
-        document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
+        const panel = document.getElementById(other.getAttribute('aria-controls'));
+        panel.hidden = !selected;
+        if (selected) shown = panel;
       });
+      placeTabLine(true);
+      /* On phones the tabs scroll sideways: bring the chosen one into view */
+      if (tablist.scrollWidth > tablist.clientWidth) {
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: canAnimate() ? 'smooth' : 'auto' });
+      }
+      /* The new cards rise in */
+      if (shown && canAnimate()) {
+        $$('.rack-card', shown).forEach((card, i) => {
+          card.animate(
+            [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 260, delay: i * 50, easing: EASE_OUT, fill: 'backwards' }
+          );
+        });
+      }
     }
     tablist.addEventListener('click', (event) => {
       const tab = event.target.closest('[role="tab"]');
@@ -144,13 +212,18 @@ if (document.body.classList.contains('home')) {
     const section = $('[data-loads]');
     const field = (name) => $(`[data-field="${name}"]`, section);
     const wrap = (i) => (i + loads.length) % loads.length;
+    const loadTabs = $('.load-tabs', section);
+    const placeLoadLine = slideLine(loadTabs, () => $('[aria-pressed="true"]', loadTabs));
     let current = 3;
 
-    function showLoad(index) {
-      current = wrap(index);
+    /* direction: 1 = moved to a heavier load, -1 = lighter, 0 = no slide */
+    function showLoad(index, direction) {
+      const next = wrap(index);
+      if (next === current && direction !== 0) return;
+      current = next;
       const load = loads[current];
-      const prev = loads[wrap(current - 1)];
-      const next = loads[wrap(current + 1)];
+      const before = loads[wrap(current - 1)];
+      const after = loads[wrap(current + 1)];
       field('name').textContent = load.name;
       field('kg').textContent = load.kg;
       field('text').textContent = load.text;
@@ -158,24 +231,69 @@ if (document.body.classList.contains('home')) {
       field('shelf').textContent = load.shelf;
       field('plan').href = PLANNER + '#load-' + load.key;
       field('pos').textContent = (current + 1) + ' / ' + loads.length;
-      field('prev-kg').textContent = prev.kg;
-      field('prev-name').textContent = prev.name;
-      field('next-kg').textContent = next.kg;
-      field('next-name').textContent = next.name;
+      field('prev-kg').textContent = before.kg;
+      field('prev-name').textContent = before.name;
+      field('next-kg').textContent = after.kg;
+      field('next-name').textContent = after.name;
       const sides = $$('.carousel__side', section);
-      sides[0].setAttribute('aria-label', 'Show ' + prev.kg);
-      sides[1].setAttribute('aria-label', 'Show ' + next.kg);
+      sides[0].setAttribute('aria-label', 'Show ' + before.kg);
+      sides[1].setAttribute('aria-label', 'Show ' + after.kg);
       $$('[data-load]', section).forEach((button) => {
         button.setAttribute('aria-pressed', String(Number(button.dataset.load) === current));
       });
+      placeLoadLine(true);
+      /* The card's words slide in from the side you moved toward */
+      if (direction && canAnimate()) {
+        ['name', 'kg', 'text'].map(field).concat($('.load-card__meta', section)).forEach((el, i) => {
+          el.animate(
+            [{ opacity: 0, transform: `translateX(${direction * 16}px)` }, { opacity: 1, transform: 'none' }],
+            { duration: 240, delay: i * 30, easing: EASE_OUT, fill: 'backwards' }
+          );
+        });
+      }
     }
     section.addEventListener('click', (event) => {
       const choice = event.target.closest('[data-load]');
       const step = event.target.closest('[data-step]');
-      if (choice) showLoad(Number(choice.dataset.load));
-      else if (step) showLoad(current + Number(step.dataset.step));
+      if (choice) {
+        const index = Number(choice.dataset.load);
+        showLoad(index, Math.sign(index - current));
+      } else if (step) {
+        const by = Number(step.dataset.step);
+        showLoad(current + by, by);
+      }
     });
-    showLoad(current);
+    showLoad(current, 0);
+
+    /* FAQ: answers open and close smoothly ---------------------------------------
+       Without the script, or with reduced motion, they open and close at once. */
+    $$('.faq__item').forEach((item) => {
+      const question = $('.faq__q', item);
+      let running = null;
+      question.addEventListener('click', (event) => {
+        if (!canAnimate()) return;
+        event.preventDefault();
+        const from = item.getBoundingClientRect().height; /* where it is now, even mid-animation */
+        if (running) running.cancel();
+        const opening = !item.open || item.classList.contains('is-closing');
+        item.classList.remove('is-closing');
+        item.open = true;
+        const openHeight = item.offsetHeight;
+        const closedHeight = question.offsetHeight + (item.offsetHeight - item.clientHeight);
+        if (!opening) item.classList.add('is-closing');
+        item.style.overflow = 'hidden';
+        running = item.animate(
+          [{ height: from + 'px' }, { height: (opening ? openHeight : closedHeight) + 'px' }],
+          { duration: opening ? 260 : 200, easing: EASE_OUT }
+        );
+        running.onfinish = () => {
+          if (!opening) item.open = false;
+          item.classList.remove('is-closing');
+          item.style.overflow = '';
+          running = null;
+        };
+      });
+    });
   })();
 }
 
@@ -2332,7 +2450,7 @@ if (document.body.classList.contains('app-page')) (function () {
         const bayW = 300 / s.bays - 14, w = s.bays * (bayW + 14) + 14;
         return `<article class="ff-deck-card" data-i="${i}" aria-label="${s.title}">
           <div class="ff-deck-media" style="--a:${s.sky[0]};--b:${s.sky[1]}">
-            <img data-photo="images/projects/${i + 1}.jpg" alt="${s.title}" hidden>
+            <img data-photo="images/projects/${i + 1}.webp" alt="${s.title}" hidden>
             <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="0" y="470" width="400" height="50" fill="rgba(255,255,255,.18)"/>${rackSVG({ bays: s.bays, levels: s.levels, colour: s.colour, x0: (400 - w) / 2, floorY: 470, bayW, height: 380, frameW: 14, beamH: 10, seed: i + 11 })}</svg>
             <div class="ff-deck-text">
               <ul class="ff-deck-tags">${s.tags.map(t => `<li>${t}</li>`).join('')}</ul>
@@ -2442,4 +2560,25 @@ if (document.body.classList.contains('app-page')) (function () {
     document.addEventListener('click', () => setTimeout(syncSwatches));
     syncSwatches();
   }
+
+  /* 3D / Floor plan: the blue highlight slides to the chosen view */
+  (() => {
+    const group = document.querySelector('.view-switch');
+    const pill = group && group.querySelector('.view-switch__pill');
+    if (!pill) return;
+    function place(animate) {
+      const tab = group.querySelector('[role=tab][aria-selected="true"]');
+      const box = group.getBoundingClientRect();
+      const rect = tab && tab.getBoundingClientRect();
+      if (!rect || !rect.width) return;
+      if (!animate) pill.style.transition = 'none';
+      pill.style.transform = `translate(${rect.left - box.left - group.clientLeft}px, ${rect.top - box.top - group.clientTop}px) scale(${rect.width}, ${rect.height})`;
+      if (!animate) { pill.getBoundingClientRect(); pill.style.transition = ''; }
+    }
+    group.classList.add('has-pill');
+    place(false);
+    new MutationObserver(() => place(true)).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    if ('ResizeObserver' in window) new ResizeObserver(() => place(false)).observe(group);
+    if (document.fonts) document.fonts.ready.then(() => place(false));
+  })();
 })();
