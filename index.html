@@ -2,41 +2,99 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
 <title>Design Racking | Heavy duty storage racks</title>
 <meta name="description" content="Heavy duty steel storage racks, supplied or installed. Shelving, pallet racking, mezzanines and cantilever racks, sized to your room. Plan your racks online and get a quote.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend+Exa:wght@400;500&family=Lexend+Zetta:wght@200;300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--accent:#1554A0}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#FFFFFF;color:#111111;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+button{font:inherit}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:72px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a{color:inherit}
+a,button{-webkit-tap-highlight-color:transparent}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details[open] .faq-plus{transform:rotate(45deg)}
+.faq-plus{transition:transform .2s cubic-bezier(.23,1,.32,1)}
+@keyframes dr-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes dr-fade{from{opacity:0}to{opacity:1}}
+@keyframes dr-settle{from{transform:scale(1.06)}to{transform:none}}
+@keyframes dr-drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.dr-rise{animation:dr-rise .8s cubic-bezier(.23,1,.32,1) both}.dr-d2{animation-delay:.12s}
+.dr-zoom{animation:dr-settle 1.6s cubic-bezier(.23,1,.32,1) both}
+@supports (animation-timeline:view()){.dr-reveal{animation:dr-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}
+.dr-img,.dr-lift,.dr-arrow svg,.dr-down svg,.dr-press{transition:transform .2s cubic-bezier(.23,1,.32,1)}.dr-img{transition-duration:.5s}
+.dr-press:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){a:hover{opacity:.8}.dr-lift:hover{transform:translateY(-2px)}.dr-card:hover .dr-img{transform:scale(1.04)}.dr-arrow:hover svg{transform:translateX(3px)}.dr-down:hover svg{transform:translateY(3px)}}
+.dr-menu{animation:dr-drop .24s cubic-bezier(.23,1,.32,1) both}
+.dr-mlink{animation:dr-rise .4s cubic-bezier(.23,1,.32,1) both}.dr-mlink:nth-child(2){animation-delay:.04s}.dr-mlink:nth-child(3){animation-delay:.08s}.dr-mlink:nth-child(4){animation-delay:.12s}.dr-mlink:nth-child(5){animation-delay:.16s}
+@media (min-width:1025px){.dr-menu{display:none!important}}
+@media (max-width:1024px){.t-hide{display:none!important}.t-flex{display:flex!important}.t-grid{display:grid!important}.dr-bar{position:fixed;top:0;left:0;right:0;z-index:40;height:calc(64px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));box-sizing:border-box;transition:background-color .25s ease,color .25s ease,box-shadow .25s ease}.dr-bar.is-solid{background:rgba(255,255,255,.95);color:#111111;text-shadow:none;box-shadow:0 1px 0 #E6E8EC;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.dr-bar.is-solid [data-menu-open]{border-color:#D9DDE3}.dr-navr{gap:10px!important}.dr-hero{height:640px!important}.dr-heroin{justify-content:flex-end!important;padding-top:96px!important}.dr-shade{background:linear-gradient(180deg,rgba(12,24,48,.42) 0%,rgba(12,24,48,.1) 32%,rgba(12,24,48,.62) 100%)!important}.m-herorow{border-top:0!important;padding-top:0!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:24px!important}.m-start{justify-content:flex-start!important;order:-1;flex:0 0 auto!important}.m-start p{max-width:520px!important;font-size:16px!important}.t-cols{flex-basis:300px!important}.m-car{width:auto!important;margin:0 24px!important}.m-carc{flex:1 1 auto!important}.m-fpanel{min-height:480px!important;order:-1}.t-fgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px!important}.t-fgrid>:first-child,.t-fgrid>:last-child{grid-column:1/-1}#contact{padding-bottom:max(24px,env(safe-area-inset-bottom,0px))!important}}
+@media (max-width:1024px) and (max-height:500px){.dr-hero{height:auto!important;min-height:100vh}.dr-heroin{height:auto!important}}
+@media (max-width:600px){.m-hide{display:none!important}.m-logo{font-size:16px!important}.m-h1{font-size:44px!important;margin-bottom:16px!important}.dr-hero{height:600px!important}.m-start p{font-size:15px!important}.m-sec{padding-top:48px!important;padding-bottom:48px!important}.m-left,.m-lefttext{text-align:left!important;margin-left:0!important;margin-right:0!important}.m-first{order:-1}.m-ar{aspect-ratio:4/3!important}.m-tabs{flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;margin:0 -24px 24px!important;padding:0 24px;scrollbar-width:none}.m-tabs::-webkit-scrollbar{display:none}.m-tabs button{flex:0 0 auto;white-space:nowrap;min-height:44px!important;padding:0 16px!important;border:1px solid #D9DDE3!important;font-family:'Lexend Exa',sans-serif!important;font-size:11px!important;font-weight:400!important;color:#111111!important;background:#FFFFFF!important}.m-tabs button[aria-pressed="true"]{background:#1554A0!important;border-color:#1554A0!important;color:#FFFFFF!important}.dr-card{margin-top:0!important}.m-col{flex-direction:column!important;align-items:flex-start!important;gap:2px!important}.m-swipe{flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;margin:0 -24px;padding:0 24px 4px;gap:16px!important;scrollbar-width:none}.m-swipe::-webkit-scrollbar{display:none}.m-swipe>article{flex:0 0 84%!important;scroll-snap-align:start}.m-carc{padding:28px 20px!important;align-items:flex-start!important;text-align:left!important}.m-carc>a{align-self:stretch}.m-decks{grid-template-columns:repeat(2,minmax(0,1fr))!important}.m-fpanel{min-height:420px!important}.m-chips{width:100%;flex-direction:column;gap:10px;padding:0!important;background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.m-chips a{width:100%;box-sizing:border-box;min-height:48px!important;justify-content:space-between!important;padding:0 18px!important;border:1px solid rgba(255,255,255,0.5)}.m-chips a:first-child{background:#FFFFFF;color:#1554A0!important;border-color:#FFFFFF}.m-full{background:none!important;border:0!important;padding:0!important}.t-fgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:380px){.m-h1{font-size:38px!important}.dr-segs{gap:6px!important}.dr-segs button{font-size:11px!important}}
+@media (prefers-reduced-motion:reduce){.dr-rise,.dr-reveal,.dr-menu,.dr-mlink{animation:dr-fade .25s ease both;animation-timeline:auto}.dr-zoom{animation:none}.dr-img,.dr-lift,.dr-arrow svg,.dr-down svg,.dr-press,.faq-plus,.dr-bar{transition:none}}
+</style>
 </head>
 <body>
 <div style="background: #FFFFFF; color: #111111; font-family: Inter, system-ui, sans-serif; min-height: 100vh">
+<div id="dr-menu" class="dr-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden style="position: fixed; inset: 0; z-index: 60; background: #FFFFFF; color: #111111; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; font-family: Inter, system-ui, sans-serif">
+<div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px; border-bottom: 1px solid #E6E8EC">
+<a data-menu-close href="#top" style="font-family: 'Lexend Exa', sans-serif; font-weight: 500; font-size: 16px; text-transform: uppercase; text-decoration: none">Design Racking</a>
+<button class="dr-press" data-menu-close type="button" aria-label="Close menu" style="width: 44px; height: 44px; padding: 0; border: 1px solid #D9DDE3; background: #FFFFFF; color: #111111; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg></button>
+</div>
+<nav aria-label="Menu" style="flex: 0 0 auto; display: flex; flex-direction: column; padding: 8px 24px 0">
+<a class="dr-mlink" data-menu-close href="#racks" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; border-bottom: 1px solid #E6E8EC; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: 28px; text-transform: uppercase; text-decoration: none; color: #111111">Racks<span style="color: var(--accent); display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></span></a>
+<a class="dr-mlink" data-menu-close href="#loads" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; border-bottom: 1px solid #E6E8EC; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: 28px; text-transform: uppercase; text-decoration: none; color: #111111">Loads<span style="color: var(--accent); display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></span></a>
+<a class="dr-mlink" data-menu-close href="#specs" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; border-bottom: 1px solid #E6E8EC; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: 28px; text-transform: uppercase; text-decoration: none; color: #111111">Specs<span style="color: var(--accent); display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></span></a>
+<a class="dr-mlink" data-menu-close href="#faq" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; border-bottom: 1px solid #E6E8EC; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: 28px; text-transform: uppercase; text-decoration: none; color: #111111">FAQ<span style="color: var(--accent); display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></span></a>
+<a class="dr-mlink" data-menu-close href="#contact" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; border-bottom: 1px solid #E6E8EC; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: 28px; text-transform: uppercase; text-decoration: none; color: #111111">Contact<span style="color: var(--accent); display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></span></a>
+</nav>
+<div style="margin-top: auto; padding: 32px 24px max(24px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px">
+<a class="dr-press" data-menu-close href="planner.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; background: var(--accent); color: #FFFFFF; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Plan your racks</a>
+<a class="dr-press" data-menu-close href="planner.html#quote" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border: 1px solid #111111; color: #111111; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Get a quote</a>
+<p style="margin: 10px 0 0; font-size: 14px; color: #5E5E5E">Email: <a href="mailto:sales@designracking.com" style="color: #111111">sales@designracking.com</a></p>
+</div>
+</div>
 
-<header id="top" style="position: relative; height: clamp(560px, 60vw, 780px); overflow: hidden; color: #FFFFFF; background: #2B3A4F">
+<header id="top" class="dr-hero" style="position: relative; height: clamp(560px, 60vw, 780px); overflow: hidden; color: #FFFFFF; background: #2B3A4F">
 <img class="dr-zoom" src="images/hero-pallet-rack.jpg" alt="Blue and orange pallet racking in a bright warehouse" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
-<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(12,24,48,0.28); pointer-events: none"></div>
-<div style="position: relative; max-width: 1280px; height: 100%; margin: 0 auto; padding: 28px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; text-shadow: 0 1px 14px rgba(0,0,0,0.35)">
-<nav style="display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div class="dr-shade" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(12,24,48,0.28); pointer-events: none"></div>
+<div class="dr-heroin" style="position: relative; max-width: 1280px; height: 100%; margin: 0 auto; padding: 28px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; text-shadow: 0 1px 14px rgba(0,0,0,0.35)">
+<nav class="dr-bar" aria-label="Main" style="display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px 24px">
 <a class="m-logo" href="#top" style="font-family: 'Lexend Exa', sans-serif; font-weight: 500; font-size: 18px; text-transform: uppercase; text-decoration: none">Design Racking</a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">
-<a class="m-hide" href="#racks" style="text-decoration: none; padding: 12px 0">Racks</a>
-<a class="m-hide" href="#loads" style="text-decoration: none; padding: 12px 0">Loads</a>
-<a class="m-hide" href="#specs" style="text-decoration: none; padding: 12px 0">Specs</a>
-<a class="m-hide" href="#faq" style="text-decoration: none; padding: 12px 0">FAQ</a>
-<a class="dr-lift m-cta" href="planner.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 20px; background: var(--accent); color: #FFFFFF; text-decoration: none">Plan your racks</a>
+<div class="dr-navr" style="display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 24px; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">
+<a class="t-hide" href="#racks" style="text-decoration: none; padding: 12px 0">Racks</a>
+<a class="t-hide" href="#loads" style="text-decoration: none; padding: 12px 0">Loads</a>
+<a class="t-hide" href="#specs" style="text-decoration: none; padding: 12px 0">Specs</a>
+<a class="t-hide" href="#faq" style="text-decoration: none; padding: 12px 0">FAQ</a>
+<a class="dr-lift m-hide" href="planner.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 20px; background: var(--accent); color: #FFFFFF; text-decoration: none; text-shadow: none">Plan your racks</a>
+<button class="t-flex dr-press" data-menu-open type="button" aria-label="Open menu" aria-expanded="false" aria-controls="dr-menu" style="display: none; width: 44px; height: 44px; padding: 0; border: 1px solid currentColor; background: none; color: inherit; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17" x2="21" y2="17"></line></svg></button>
 </div>
 </nav>
 <div>
 <h1 class="dr-rise m-h1" style="margin: 0 0 28px; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: clamp(26px, 6.8vw, 96px); line-height: 1.05; text-transform: uppercase">Storage racks</h1>
-<div class="dr-rise dr-d2" style="border-top: 1px solid rgba(255,255,255,0.6); padding-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
-<p style="flex: 1 1 200px; margin: 0; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Supply or install</p>
-<a class="dr-down" href="#racks" style="flex: 0 0 auto; display: flex; align-items: center; gap: 14px; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">
+<div class="dr-rise dr-d2 m-herorow" style="border-top: 1px solid rgba(255,255,255,0.6); padding-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<p class="t-hide" style="flex: 1 1 200px; margin: 0; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Supply or install</p>
+<a class="dr-down t-hide" href="#racks" style="flex: 0 0 auto; display: flex; align-items: center; gap: 14px; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">
 <span style="width: 56px; height: 56px; background: var(--accent); color: #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="4" x2="12" y2="20"></line><polyline points="6 14 12 20 18 14"></polyline></svg>
 </span>View the racks</a>
-<div style="flex: 1 1 300px; display: flex; justify-content: flex-end">
+<div class="m-start" style="flex: 1 1 300px; display: flex; justify-content: flex-end">
 <p style="margin: 0; max-width: 380px; font-size: 14px; line-height: 1.55; color: rgba(255,255,255,0.94)">Built for your space. We plan, supply and install heavy duty steel racks, sized to your room and rated for the goods you store.</p>
+</div>
+<div class="t-flex" style="display: none; flex-wrap: wrap; gap: 10px; max-width: 520px; text-shadow: none">
+<a class="dr-press" href="planner.html" style="flex: 1 1 200px; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; background: var(--accent); color: #FFFFFF; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Plan your racks</a>
+<a class="dr-press" href="planner.html#quote" style="flex: 1 1 200px; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.75); color: #FFFFFF; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Get a quote</a>
 </div>
 </div>
 </div>
@@ -44,7 +102,7 @@
 </header>
 
 <section id="about" class="m-sec" style="max-width: 1280px; margin: 0 auto; padding: 96px 24px 80px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px">
-<div class="dr-reveal" style="flex: 1 1 380px; position: relative; aspect-ratio: 1 / 1.08; background: #F1F3F6">
+<div class="dr-reveal m-ar t-cols" style="flex: 1 1 380px; position: relative; aspect-ratio: 1 / 1.08; background: #F1F3F6">
 <img src="images/light-duty-shelving.jpg" alt="Light duty steel shelving with boxes" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
 <div style="position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.92); padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
 <p style="margin: 0; max-width: 340px; font-size: 14px; line-height: 1.5"><strong style="font-weight: 500">Sized to your room.</strong> Planned around your walls, doors and columns.</p>
@@ -53,7 +111,7 @@
 </a>
 </div>
 </div>
-<div class="dr-reveal" style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 32px">
+<div class="dr-reveal m-first t-cols" style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 32px">
 <h2 class="m-left" style="margin: 0; text-align: right; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: clamp(28px, 4.4vw, 60px); line-height: 1.1; text-transform: uppercase">Racks that<br>fit your work</h2>
 <p class="m-left" style="margin: 0 0 0 auto; max-width: 420px; text-align: right; font-size: 15px; line-height: 1.6; color: #333333">From a shop back room to a full warehouse, we size each rack to your floor and to the weight on every level.</p>
 <div style="position: relative; aspect-ratio: 16 / 10; background: #E9EDF2">
@@ -71,24 +129,26 @@
 <section id="racks" class="m-sec" style="max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; box-sizing: border-box">
 <h2 style="margin: 0 0 8px; font-family: 'Lexend Exa', sans-serif; font-weight: 400; font-size: 12px; text-transform: uppercase; color: #6B6B6B">Our racks · six types</h2>
 <div id="rack-tabs" class="m-tabs" role="group" aria-label="Rack types" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-bottom: 40px"></div>
-<div id="rack-cards" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start"></div>
+<div id="rack-cards" class="m-swipe" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start"></div>
 </section>
 
 <section id="loads" class="m-sec" style="padding: 48px 0 88px; overflow: hidden">
-<h2 style="margin: 0 0 12px; padding: 0 24px; text-align: center; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: clamp(26px, 4.2vw, 58px); line-height: 1.1; text-transform: uppercase">Load per level</h2>
-<p style="margin: 0 auto 40px; padding: 0 24px; max-width: 520px; text-align: center; font-size: 15px; line-height: 1.6; color: #333333">Pick what each shelf must hold. The rating covers your goods, not the shelf panel.</p>
-<div class="dr-reveal" style="width: 124%; margin-left: -12%; display: flex; align-items: center; gap: 16px">
-<button id="load-prev-tile" type="button" aria-label="Previous load" style="flex: 1 1 0; min-width: 0; overflow: hidden; height: 300px; border: 0; background: #F5F7FA; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #6B6B6B">
+<h2 class="m-lefttext" style="margin: 0 0 12px; padding: 0 24px; text-align: center; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: clamp(26px, 4.2vw, 58px); line-height: 1.1; text-transform: uppercase">Load per level</h2>
+<p class="m-lefttext" style="margin: 0 auto 40px; padding: 0 24px; max-width: 520px; text-align: center; font-size: 15px; line-height: 1.6; color: #333333">Pick what each shelf must hold. The rating covers your goods, not the shelf panel.</p>
+<div id="load-chips" class="t-grid dr-segs" role="group" aria-label="Choose a load" style="display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 608px; margin: 0 auto 16px; padding: 0 24px; box-sizing: border-box">
+</div>
+<div class="dr-reveal m-car" style="width: 124%; margin-left: -12%; display: flex; align-items: center; gap: 16px">
+<button id="load-prev-tile" class="t-hide" type="button" aria-label="Previous load" style="flex: 1 1 0; min-width: 0; overflow: hidden; height: 300px; border: 0; background: #F5F7FA; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #6B6B6B">
 <span id="load-prev-kg" style="font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: 32px; text-transform: uppercase"></span>
 <span id="load-prev-name" style="font-size: 13px"></span>
 </button>
-<div style="flex: 0 0 min(760px, 76%); min-width: 0; position: relative; background: #F5F7FA; padding: 48px clamp(16px, 3.6vw, 48px) 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+<div class="m-carc" style="flex: 0 0 min(760px, 76%); min-width: 0; position: relative; background: #F5F7FA; padding: 48px clamp(16px, 3.6vw, 48px) 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
 <span style="padding: 6px 14px; background: #E7EEFB; color: var(--accent); font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase" id="load-name"></span>
 <p style="margin: 0; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: clamp(28px, 5.4vw, 76px); line-height: 1; text-transform: uppercase" id="load-kg" aria-live="polite"></p>
 <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #333333" id="load-text"></p>
 <p style="margin: 0; font-size: 14px; color: #6B6B6B">Finish: <span id="load-finish"></span> · Shelf panel: <span id="load-shelf"></span></p>
 <a class="dr-lift" id="load-plan" href="planner.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; background: var(--accent); color: #FFFFFF; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Plan with this load</a>
-<div style="display: flex; align-items: center; gap: 20px; margin-top: 8px">
+<div class="t-hide" style="display: flex; align-items: center; gap: 20px; margin-top: 8px">
 <button class="dr-press" id="load-prev" type="button" aria-label="Previous load" style="width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="20" y1="12" x2="4" y2="12"></line><polyline points="10 6 4 12 10 18"></polyline></svg>
 </button>
@@ -98,7 +158,7 @@
 </button>
 </div>
 </div>
-<button id="load-next-tile" type="button" aria-label="Next load" style="flex: 1 1 0; min-width: 0; overflow: hidden; height: 300px; border: 0; background: #F5F7FA; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #6B6B6B">
+<button id="load-next-tile" class="t-hide" type="button" aria-label="Next load" style="flex: 1 1 0; min-width: 0; overflow: hidden; height: 300px; border: 0; background: #F5F7FA; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #6B6B6B">
 <span id="load-next-kg" style="font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: 32px; text-transform: uppercase"></span>
 <span id="load-next-name" style="font-size: 13px"></span>
 </button>
@@ -106,9 +166,9 @@
 </section>
 
 <section id="specs" class="m-sec" style="max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; box-sizing: border-box">
-<h2 style="margin: 0 0 40px; text-align: center; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: clamp(26px, 4.2vw, 58px); line-height: 1.1; text-transform: uppercase">Every rack, your way</h2>
+<h2 class="m-lefttext" style="margin: 0 0 40px; text-align: center; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: clamp(26px, 4.2vw, 58px); line-height: 1.1; text-transform: uppercase">Every rack, your way</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 16px">
-<div class="dr-reveal" style="flex: 1 1 420px; min-width: 0; background: #F5F7FA; padding: 32px 28px; display: flex; flex-direction: column; gap: 8px">
+<div class="dr-reveal t-cols" style="flex: 1 1 420px; min-width: 0; background: #F5F7FA; padding: 32px 28px; display: flex; flex-direction: column; gap: 8px">
 <h3 style="margin: 0 0 8px; font-weight: 500; font-size: 20px; text-transform: uppercase">Sizes</h3>
 <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #E3E7EC; font-size: 14px"><span style="color: #5E5E5E">Height</span><span>2.0 to 6.0 m</span></div>
 <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #E3E7EC; font-size: 14px"><span style="color: #5E5E5E">Load per level</span><span>200 to 3,000 kg</span></div>
@@ -117,7 +177,7 @@
 <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #E3E7EC; font-size: 14px"><span style="color: #5E5E5E">Pallet size</span><span>1,100 or 1,200 × 1,200 mm</span></div>
 <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 14px"><span style="color: #5E5E5E">Service</span><span>Supply or install</span></div>
 </div>
-<div class="dr-reveal" style="flex: 1 1 420px; min-width: 0; background: #F5F7FA; padding: 32px 28px; display: flex; flex-direction: column; gap: 14px">
+<div class="dr-reveal t-cols" style="flex: 1 1 420px; min-width: 0; background: #F5F7FA; padding: 32px 28px; display: flex; flex-direction: column; gap: 14px">
 <h3 style="margin: 0 0 8px; font-weight: 500; font-size: 20px; text-transform: uppercase">Finish</h3>
 <p style="margin: 0 0 4px; font-size: 14px; line-height: 1.6; color: #5E5E5E">The colour follows the rack type. We don't offer custom colours.</p>
 <div style="display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #E3E7EC">
@@ -169,7 +229,7 @@
 
 <footer id="contact" style="max-width: 1280px; margin: 0 auto; padding: 0 24px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
 
-<div class="dr-reveal" style="flex: 1 1 340px; min-width: 0; padding: 32px 0 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+<div class="dr-reveal t-fgrid" style="flex: 1 1 340px; min-width: 0; padding: 32px 0 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
 <div style="display: flex; align-items: center; gap: 14px">
 <span aria-hidden="true" style="flex: 0 0 auto; width: 52px; height: 52px; background: var(--accent); display: flex; align-items: center; justify-content: center">
 <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2.4"><line x1="6" y1="3" x2="6" y2="25"></line><line x1="22" y1="3" x2="22" y2="25"></line><line x1="6" y1="10" x2="22" y2="10"></line><line x1="6" y1="18" x2="22" y2="18"></line></svg>
@@ -184,7 +244,7 @@
 <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333333">We supply and install heavy duty steel racks, sized to your room.</p>
 <p style="margin: 4px 0 0; font-size: 15px">Email: <a href="mailto:sales@designracking.com" style="color: #111111">sales@designracking.com</a></p>
 </div>
-<nav aria-label="Footer" style="display: flex; flex-direction: column; gap: 6px">
+<nav aria-label="Footer" class="m-links" style="display: flex; flex-direction: column; gap: 6px">
 <h2 style="margin: 0 0 6px; font-family: 'Lexend Exa', sans-serif; font-size: 11px; font-weight: 400; text-transform: uppercase; color: #5E5E5E">On this page</h2>
 <a href="#about" style="text-decoration: none; padding: 4px 0; font-size: 15px; color: #111111">Racks that fit your work</a>
 <a href="#racks" style="text-decoration: none; padding: 4px 0; font-size: 15px; color: #111111">Our racks</a>
@@ -200,11 +260,11 @@
 <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(10,22,44,0.62); pointer-events: none"></div>
 <h2 style="position: relative; margin: 0; font-family: 'Lexend Zetta', sans-serif; font-weight: 200; font-size: clamp(44px, 8.6vw, 124px); line-height: 1; text-transform: uppercase; color: rgba(255,255,255,0.94)">Get a<br>quote.</h2>
 <div style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; padding: 0 6px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-family: 'Lexend Exa', sans-serif; text-transform: uppercase">
+<div class="m-chips" style="display: flex; flex-wrap: wrap; padding: 0 6px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-family: 'Lexend Exa', sans-serif; text-transform: uppercase">
 <a class="dr-arrow" href="planner.html#quote" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; color: #FFFFFF; text-decoration: none"><span style="font-size: 12px">Get a quote</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="8 7 17 7 17 16"></polyline></svg></a>
 <a class="dr-arrow" href="planner.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; color: #FFFFFF; text-decoration: none"><span style="font-size: 12px">Plan your racks</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="8 7 17 7 17 16"></polyline></svg></a>
 </div>
-<a class="dr-lift" href="#top" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; background: var(--accent); border: 1px solid rgba(255,255,255,0.3); color: #FFFFFF; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Back to top
+<a class="dr-lift m-full" href="#top" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; background: var(--accent); border: 1px solid rgba(255,255,255,0.3); color: #FFFFFF; text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">Back to top
 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="20" x2="12" y2="4"></line><polyline points="6 10 12 4 18 10"></polyline></svg>
 </a>
 </div>
@@ -213,6 +273,151 @@
 </footer>
 
 </div>
-<script src="js/main.js"></script>
+<script>
+/* Design Racking landing page
+   Change these two lines to your own details. */
+const EMAIL = 'hello@example.com';      // where quote emails go
+const PLANNER = 'planner.html';         // the rack planner page
+
+(() => {
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* Email address everywhere on the page */
+  document.querySelectorAll('[data-email]').forEach((el) => { el.textContent = EMAIL; });
+  document.querySelectorAll('[data-mail]').forEach((el) => {
+    const subject = el.getAttribute('data-mail');
+    el.href = 'mailto:' + EMAIL + (subject ? '?subject=' + encodeURIComponent(subject) : '');
+  });
+
+  /* Our racks: three tabs, two cards each */
+  const groups = [
+    { label: 'Shelving', items: [
+      { name: 'Light duty shelving', use: 'Homes, shops, small items', spec: '150–200 kg per level', img: 'images/light-duty-shelving.jpg', plan: true },
+      { name: 'Medium duty shelving', use: 'Workshops, stockrooms', spec: '200–500 kg per level · blue or white', img: 'images/medium-duty-shelving.jpg', plan: true } ] },
+    { label: 'Pallet racking', items: [
+      { name: 'Pallet rack', use: 'Warehouses with a forklift', spec: '1,000–3,000 kg per level · blue and orange', img: 'images/pallet-rack.jpg', plan: true },
+      { name: 'Dense pallet storage', use: 'Many pallets of the same item', spec: 'Drive-in, shuttle, push back, gravity', img: 'images/dense-pallet-storage.jpg', plan: false } ] },
+    { label: 'Mezzanine and cantilever', items: [
+      { name: 'Mezzanine', use: 'A second floor above your racks', spec: 'Stairs and guard rails', img: 'images/mezzanine.jpg', plan: false },
+      { name: 'Cantilever rack', use: 'Pipes, timber, long goods', spec: 'No front posts', img: 'images/cantilever-rack.jpg', plan: false } ] }
+  ];
+  const arrow = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg>';
+  const tabsEl = document.getElementById('rack-tabs');
+  const cardsEl = document.getElementById('rack-cards');
+  let group = 0;
+  function renderRacks() {
+    tabsEl.innerHTML = groups.map((g, i) =>
+      (i ? '<span class="m-hide" aria-hidden="true" style="width: 1px; height: 28px; background: #D9DDE3"></span>' : '') +
+      `<button type="button" data-tab="${i}" aria-pressed="${i === group}" style="background: none; border: 0; border-bottom: 2px solid ${i === group ? 'var(--accent)' : 'transparent'}; padding: 8px 0; min-height: 44px; cursor: pointer; font-family: 'Lexend Zetta', sans-serif; font-weight: 300; font-size: clamp(15px, 1.8vw, 22px); text-transform: uppercase; color: ${i === group ? 'var(--accent)' : '#6B6B6B'}">${esc(g.label)}</button>`
+    ).join('');
+    cardsEl.innerHTML = groups[group].items.map((it, i) => `
+      <article class="dr-card t-cols" style="flex: 1 1 360px; min-width: 0; margin-top: ${i === 1 ? '56px' : '0px'}; display: flex; flex-direction: column; gap: 12px">
+        <div style="overflow: hidden; background: #F1F3F6"><img class="dr-img" src="${it.img}" alt="${esc(it.name)}" style="display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover"></div>
+        <div class="m-col" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px">
+          <h3 style="margin: 0; font-family: 'Lexend Exa', sans-serif; font-weight: 500; font-size: 15px; text-transform: uppercase">${esc(it.name)}</h3>
+          <span style="font-size: 13px; color: #6B6B6B">${esc(it.spec)}</span>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #333333">${esc(it.use)}</p>
+        <a class="dr-arrow" href="${it.plan ? PLANNER : PLANNER + '#quote'}" style="align-self: flex-start; display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--accent); text-decoration: none; font-family: 'Lexend Exa', sans-serif; font-size: 12px; text-transform: uppercase">${it.plan ? 'Plan it' : 'Get a quote'} ${arrow}</a>
+      </article>`).join('');
+  }
+  tabsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    group = Number(b.dataset.tab);
+    renderRacks();
+    tabsEl.querySelector(`[data-tab="${group}"]`).focus();
+  });
+  renderRacks();
+
+  /* Load per level carousel */
+  const loads = [
+    { key: '200', kg: '200 kg', name: 'Medium duty shelving', text: 'Files, small parts, light boxes.', shelf: '0.3 mm steel', finish: 'Blue or white' },
+    { key: '300', kg: '300 kg', name: 'Medium duty shelving', text: 'Wine cases, shoe boxes, packaged food.', shelf: '0.4 mm steel', finish: 'Blue or white' },
+    { key: '500', kg: '500 kg', name: 'Medium duty shelving', text: 'Tools, machine parts, full cartons.', shelf: '0.5 mm steel', finish: 'Blue or white' },
+    { key: '1000', kg: '1,000 kg', name: 'Heavy duty pallet rack', text: 'Pallets, sacks, tiles and paint tins. Heavy duty racks go up to 3,000 kg per level.', shelf: 'Pallet supports, wood, steel or mesh', finish: 'Blue frame, orange beams' }
+  ];
+  const $ = (id) => document.getElementById(id);
+  const n = loads.length;
+  let li = 3;
+  const at = (i) => loads[((i % n) + n) % n];
+  function renderLoad() {
+    const c = at(li), p = at(li - 1), x = at(li + 1);
+    $('load-name').textContent = c.name;
+    $('load-kg').textContent = c.kg;
+    $('load-text').textContent = c.text;
+    $('load-finish').textContent = c.finish;
+    $('load-shelf').textContent = c.shelf;
+    $('load-plan').href = PLANNER + '#load-' + c.key;
+    $('load-pos').textContent = (((li % n) + n) % n + 1) + ' / ' + n;
+    $('load-prev-kg').textContent = p.kg; $('load-prev-name').textContent = p.name;
+    $('load-next-kg').textContent = x.kg; $('load-next-name').textContent = x.name;
+    $('load-prev-tile').setAttribute('aria-label', 'Show ' + p.kg);
+    const cur = ((li % n) + n) % n;
+    chipsEl.innerHTML = loads.map((l, i) => `<button class="dr-press" type="button" data-load="${i}" aria-pressed="${i === cur}" style="min-height: 44px; padding: 0 4px; border: 1px solid ${i === cur ? 'var(--accent)' : '#D9DDE3'}; background: ${i === cur ? 'var(--accent)' : '#FFFFFF'}; color: ${i === cur ? '#FFFFFF' : '#111111'}; cursor: pointer; font-family: 'Lexend Exa', sans-serif; font-size: 12px; white-space: nowrap">${esc(l.kg)}</button>`).join('');
+    $('load-next-tile').setAttribute('aria-label', 'Show ' + x.kg);
+  }
+  const chipsEl = $('load-chips');
+  chipsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-load]');
+    if (!b) return;
+    li = Number(b.dataset.load);
+    renderLoad();
+    chipsEl.querySelector(`[data-load="${li}"]`).focus();
+  });
+  const go = (d) => { li += d; renderLoad(); };
+  $('load-prev').addEventListener('click', () => go(-1));
+  $('load-next').addEventListener('click', () => go(1));
+  $('load-prev-tile').addEventListener('click', () => go(-1));
+  $('load-next-tile').addEventListener('click', () => go(1));
+  renderLoad();
+
+  /* Phones and tablets: header bar turns white once you scroll */
+  const bar = document.querySelector('.dr-bar');
+  const onScroll = () => bar.classList.toggle('is-solid', window.scrollY > 24);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Phones and tablets: burger menu */
+  const menu = $('dr-menu');
+  const burger = document.querySelector('[data-menu-open]');
+  let lastFocus = null;
+  function openMenu() {
+    lastFocus = document.activeElement;
+    menu.hidden = false;
+    burger.setAttribute('aria-expanded', 'true');
+    document.documentElement.style.overflow = 'hidden';
+    menu.querySelector('button[data-menu-close]').focus();
+  }
+  function closeMenu(keepFocus) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    burger.setAttribute('aria-expanded', 'false');
+    document.documentElement.style.overflow = '';
+    if (!keepFocus && lastFocus) lastFocus.focus();
+  }
+  burger.addEventListener('click', openMenu);
+  menu.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-menu-close]');
+    if (el) closeMenu(el.tagName === 'A');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') { closeMenu(); return; }
+    if (e.key === 'Tab') {
+      const f = [...menu.querySelectorAll('a[href], button')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  window.matchMedia('(min-width: 1025px)').addEventListener('change', (e) => { if (e.matches) closeMenu(true); });
+
+  /* Planner links follow the PLANNER setting */
+  document.querySelectorAll('a[href^="planner.html"]').forEach((a) => {
+    a.href = PLANNER + a.getAttribute('href').slice('planner.html'.length);
+  });
+})();
+</script>
 </body>
 </html>
