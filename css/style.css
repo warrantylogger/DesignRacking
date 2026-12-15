@@ -1210,7 +1210,7 @@ button.arrow-link {
    Status colours: green for passed checks, amber for warnings, red for faults.
    Type: Outfit (light geometric sans) with Instrument Serif italic for the second half of headings
    Shape: big rounded frames, glass cards floating over the scene, pill buttons */
-:root:where(:has(> body.app-page)) {
+html.planner {
   --bg: #eef0f3;
   --surface: #ffffff;
   --surface-2: #f6f7f9;
@@ -1247,8 +1247,8 @@ button.arrow-link {
   color-scheme: light;
 }
 :where(.app-page) *, :where(.app-page) *::before, :where(.app-page) *::after { box-sizing: border-box; }
-html:where(:has(> body.app-page)) { scroll-padding-top: calc(var(--header-h) + 16px); }
-@media (prefers-reduced-motion: no-preference) { html:where(:has(> body.app-page)) { scroll-behavior: smooth; } }
+html.planner { scroll-padding-top: calc(var(--header-h) + 16px); }
+@media (prefers-reduced-motion: no-preference) { html.planner { scroll-behavior: smooth; } }
 body:where(.app-page) { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
 :where(.app-page) svg { max-width: 100%; }
 :where(.app-page) a { color: inherit; }
@@ -1499,7 +1499,7 @@ body:where(.app-page) { margin: 0; background: var(--bg); color: var(--text); fo
   :where(.app-page) .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  :root:where(:has(> body.app-page)) { --header-h: 64px; }
+  html.planner { --header-h: 64px; }
   :where(.app-page) .nav { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; margin: 0; flex-direction: column; align-items: stretch; gap: 2px; padding: 10px; border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
   :where(.app-page) .nav.open { display: flex; }
   :where(.app-page) .nav a { padding: 14px 16px; font-size: 1.0625rem; }
@@ -2064,7 +2064,7 @@ body.drawer-open { overflow: hidden; }
 /* ===================== Design system: one button colour ===================== */
 /* Tokens: one action colour (rack blue) for every button and selected state.
    Orange stays for the rack beams and load bars only. */
-:root:where(:has(> body.app-page)) {
+html.planner {
   --action: #2453b8;
   --action-hover: #1c4499;
   --action-soft: #e8eefb;
@@ -2092,7 +2092,7 @@ body.drawer-open { overflow: hidden; }
 :where(.app-page) :focus-visible { outline-color: var(--action); }
 
 /* Supplier finishes: medium duty in blue or white, heavy duty in blue frame with orange beams */
-:root:where(:has(> body.app-page)) { --beam-blue: #1f49a6; --frame-white: #dde1e6; --beam-white: #eef0f3; }
+html.planner { --beam-blue: #1f49a6; --frame-white: #dde1e6; --beam-white: #eef0f3; }
 :where(.app-page) .c-beam-blue { background: var(--beam-blue); } :where(.app-page) .c-frame-white { background: var(--frame-white); box-shadow: inset 0 0 0 1px #b8bec6; } :where(.app-page) .c-beam-white { background: var(--beam-white); box-shadow: inset 0 0 0 1px #b8bec6; }
 :where(.app-page) .finish-note { margin-top: 6px; }
 :where(.app-page) .swatches.is-locked .swatch { opacity: .45; pointer-events: none; }
@@ -2114,7 +2114,7 @@ body.drawer-open { overflow: hidden; }
 /* ===================== Landing page look ===================== */
 /* Matches the Design Racking landing page: white ground, wide Lexend capitals for titles and labels,
    Inter for text, square corners, one action blue #1554a0. Rack colours (blue, white, orange beams) stay as products. */
-:root:where(:has(> body.app-page)) {
+html.planner {
   --bg: #ffffff; --surface: #ffffff; --surface-2: #f5f7fa; --text: #111111; --text-2: #5e5e5e; --line: #e3e7ec;
   --accent: #1554a0; --accent-soft: #e7eefb; --action: #1554a0; --action-hover: #0f437f; --action-soft: #e7eefb; --on-action: #ffffff;
   --select: #1554a0; --focus: #1554a0; --ink: #111111; --on-ink: #ffffff;
@@ -2175,6 +2175,9 @@ html body.ff.app-page .toast { background: #111111; }
 :where(.app-page) .paint-dot--yellow { background: #f2c230; }
 :where(.app-page) .paint-dot--orange { background: #f0702a; }
 :where(.app-page) .paint-dot--red { background: #c0322e; }
+
+/* Older browsers without :has(): the script adds .is-checked to the chosen colour */
+:where(.app-page) .swatch.is-checked { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
 /* Header bar height comes from site.css: --page-bar on computers, --bar on tablets and phones */
 html body.ff.app-page { --app-bar-h: var(--page-bar); }
