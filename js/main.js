@@ -75,9 +75,11 @@ const CONTACT_EMAIL = 'sales@designracking.com';   // where planner quotes go
       }
     }
   });
-  window.matchMedia('(min-width: 1025px)').addEventListener('change', (event) => {
-    if (event.matches) closeMenu(true);
-  });
+  /* Close the menu if the screen becomes computer-wide (turning a tablet) */
+  const wide = window.matchMedia('(min-width: 1025px)');
+  const onWide = (event) => { if (event.matches) closeMenu(true); };
+  if (wide.addEventListener) wide.addEventListener('change', onWide);
+  else wide.addListener(onWide); /* Safari 13 and older */
 })();
 
 
@@ -2430,4 +2432,14 @@ if (document.body.classList.contains('app-page')) (function () {
     }
 
   })();
+
+  /* Older browsers without :has(): mark the chosen colour */
+  if (!(window.CSS && CSS.supports && CSS.supports('selector(:has(*))'))) {
+    const syncSwatches = () => document.querySelectorAll('.swatch').forEach((s) => {
+      s.classList.toggle('is-checked', !!s.querySelector('input:checked'));
+    });
+    document.addEventListener('change', syncSwatches);
+    document.addEventListener('click', () => setTimeout(syncSwatches));
+    syncSwatches();
+  }
 })();
