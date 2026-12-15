@@ -1,0 +1,22 @@
+:root{--accent:#1554A0}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#FFFFFF;color:#111111;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a{color:inherit}a:hover{opacity:.8}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details[open] .faq-plus{transform:rotate(45deg)}
+.faq-plus{transition:transform .2s cubic-bezier(.23,1,.32,1)}
+@keyframes dr-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes dr-fade{from{opacity:0}to{opacity:1}}
+@keyframes dr-settle{from{transform:scale(1.06)}to{transform:none}}
+.dr-rise{animation:dr-rise .8s cubic-bezier(.23,1,.32,1) both}.dr-d2{animation-delay:.12s}
+.dr-zoom{animation:dr-settle 1.6s cubic-bezier(.23,1,.32,1) both}
+@supports (animation-timeline:view()){.dr-reveal{animation:dr-rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}
+.dr-img,.dr-lift,.dr-arrow svg,.dr-down svg,.dr-press{transition:transform .2s cubic-bezier(.23,1,.32,1)}.dr-img{transition-duration:.5s}
+.dr-press:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){.dr-lift:hover{transform:translateY(-2px)}.dr-card:hover .dr-img{transform:scale(1.04)}.dr-arrow:hover svg{transform:translateX(3px)}.dr-down:hover svg{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.dr-rise,.dr-reveal{animation:dr-fade .3s ease both;animation-timeline:auto}.dr-zoom{animation:none}.dr-img,.dr-lift,.dr-arrow svg,.dr-down svg,.dr-press,.faq-plus{transition:none}}
