@@ -1,4 +1,4 @@
- /* ==========================================================================
+/* ==========================================================================
    Design Racking: styles for both pages
    Part A  Shared: colours and fonts, base, buttons, header bar, menu, motion
    Part B  Landing page (index.html): rules start with :where(.home)
@@ -38,7 +38,8 @@
   --gutter: 24px;             /* side padding */
   --bar: 64px;                /* header bar height on tablets and phones */
   --page-bar: 76px;           /* solid header bar height on computers */
-  --ease: cubic-bezier(.23, 1, .32, 1);
+  --ease: cubic-bezier(.23, 1, .32, 1);        /* things appearing or leaving */
+  --ease-move: cubic-bezier(.77, 0, .175, 1);   /* things sliding across the screen */
 }
 
 /* 2. Base ------------------------------------------------------------------ */
@@ -635,7 +636,27 @@ button.arrow-link {
   font-size: clamp(15px, 1.8vw, 22px);
   text-transform: uppercase;
 }
+:where(.home) .tab { transition: color .2s ease; }
 :where(.home) .tab[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* Sliding underline: once the script runs, one line slides between choices
+   (without the script, the chosen tab keeps its own underline) */
+:where(.home) .tabs, :where(.home) .load-tabs { position: relative; }
+:where(.home) .slide-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--blue);
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform .26s var(--ease-move);
+}
+:where(.home) .has-line > .slide-line { opacity: 1; }
+:where(.home) .has-line > .tab[aria-selected="true"],
+:where(.home) .has-line > .load-tab[aria-pressed="true"] { border-bottom-color: transparent; }
 
 :where(.home) .rack-panel {
   display: flex;
@@ -763,6 +784,7 @@ button.arrow-link {
   text-transform: uppercase;
   white-space: nowrap;
 }
+:where(.home) .load-tab { transition: color .2s ease; }
 :where(.home) .load-tab[aria-pressed="true"] { color: var(--blue); border-bottom-color: var(--blue); }
 
 /* 7. Carousel: side tiles and the load card ---------------------------------- */
@@ -1011,7 +1033,7 @@ button.arrow-link {
   line-height: 1;
   transition: transform .2s var(--ease);
 }
-:where(.home) .faq__item[open] .faq__plus { transform: rotate(45deg); }
+:where(.home) .faq__item[open]:not(.is-closing) .faq__plus { transform: rotate(45deg); }
 :where(.home) .faq__a { margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: var(--text-2); }
 
 /* 10. Footer --------------------------------------------------------------- */
@@ -1196,7 +1218,7 @@ button.arrow-link {
 @media (prefers-reduced-motion: reduce) {
   :where(.home) .anim-rise, :where(.home) .reveal { animation: fade .25s ease both; animation-timeline: auto; }
   :where(.home) .anim-settle { animation: none; }
-  :where(.home) .nudge-down svg, :where(.home) .rack-card__img, :where(.home) .faq__plus, :where(.home) .dock, :where(.home) .dock.is-on { transition: none; }
+  :where(.home) .nudge-down svg, :where(.home) .rack-card__img, :where(.home) .faq__plus, :where(.home) .dock, :where(.home) .dock.is-on, :where(.home) .slide-line, :where(.home) .tab, :where(.home) .load-tab { transition: none; }
 }
 
 
@@ -2178,6 +2200,35 @@ html body.ff.app-page .toast { background: #111111; }
 
 /* Older browsers without :has(): the script adds .is-checked to the chosen colour */
 :where(.app-page) .swatch.is-checked { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+/* 3D / Floor plan: one blue highlight slides to the chosen view */
+:where(.app-page) .view-switch { position: relative; }
+:where(.app-page) .view-switch [role=tab] { position: relative; z-index: 1; transition: color .2s ease; }
+:where(.app-page) .view-switch__pill {
+  position: absolute; top: 0; left: 0; width: 1px; height: 1px;
+  background: var(--action); transform-origin: 0 0; pointer-events: none; opacity: 0;
+  transition: transform .26s cubic-bezier(.77, 0, .175, 1);
+}
+:where(.app-page) .view-switch.has-pill .view-switch__pill { opacity: 1; }
+html body.ff.app-page .view-switch.has-pill [role=tab][aria-selected=true] { background: transparent; }
+
+/* Show goods: a switch with a sliding knob */
+html body.ff.app-page .toggle input {
+  -webkit-appearance: none; appearance: none; flex: none; position: relative;
+  width: 38px; height: 22px; margin: 0; border: 1px solid #C9CED6; background: #FFFFFF; cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+html body.ff.app-page .toggle input::before {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: #8A919C;
+  transition: transform .2s cubic-bezier(.23, 1, .32, 1), background-color .2s ease;
+}
+html body.ff.app-page .toggle input:checked { background: var(--action); border-color: var(--action); }
+html body.ff.app-page .toggle input:checked::before { transform: translateX(16px); background: #FFFFFF; }
+html body.ff.app-page .toggle input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.app-page) .view-switch__pill, :where(.app-page) .view-switch [role=tab], html body.ff.app-page .toggle input, html body.ff.app-page .toggle input::before { transition: none; }
+}
 
 /* Header bar height comes from site.css: --page-bar on computers, --bar on tablets and phones */
 html body.ff.app-page { --app-bar-h: var(--page-bar); }
