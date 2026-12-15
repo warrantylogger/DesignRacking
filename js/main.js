@@ -31,7 +31,7 @@ const PLANNER = 'planner.html';         // the rack planner page
   let group = 0;
   function renderRacks() {
     tabsEl.innerHTML = groups.map((g, i) =>
-      (i ? '<span aria-hidden="true" style="width: 1px; height: 28px; background: #D9DDE3"></span>' : '') +
+      (i ? '<span class="m-hide" aria-hidden="true" style="width: 1px; height: 28px; background: #D9DDE3"></span>' : '') +
       `<button type="button" data-tab="${i}" aria-pressed="${i === group}" style="background: none; border: 0; border-bottom: 2px solid ${i === group ? 'var(--accent)' : 'transparent'}; padding: 8px 0; min-height: 44px; cursor: pointer; font-family: 'Lexend Zetta', sans-serif; font-weight: 300; font-size: clamp(15px, 1.8vw, 22px); text-transform: uppercase; color: ${i === group ? 'var(--accent)' : '#6B6B6B'}">${esc(g.label)}</button>`
     ).join('');
     cardsEl.innerHTML = groups[group].items.map((it, i) => `
