@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend+Exa:wght@400;500&family=Lexend+Zetta:wght@200;300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261215h">
+  <link rel="stylesheet" href="css/style.css?v=20261221h">
 </head>
 <body class="ff app-page">
   <a class="skip-link" href="#planner">Skip to the planner</a>
@@ -25,6 +25,7 @@
       <a class="menu__link" href="index.html#racks" data-menu-close>Racks<svg class="menu__arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></a>
       <a class="menu__link" href="index.html#loads" data-menu-close>Loads<svg class="menu__arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></a>
       <a class="menu__link" href="index.html#specs" data-menu-close>Specs<svg class="menu__arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></a>
+      <a class="menu__link" href="index.html#projects" data-menu-close>Projects<svg class="menu__arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></a>
       <a class="menu__link" href="index.html#faq" data-menu-close>FAQ<svg class="menu__arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></a>
       <a class="menu__link" href="index.html#contact" data-menu-close>Contact<svg class="menu__arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="12" x2="20" y2="12"></line><polyline points="14 6 20 12 14 18"></polyline></svg></a>
     </nav>
@@ -43,6 +44,7 @@
       <a class="topbar__link" href="index.html#racks">Racks</a>
       <a class="topbar__link" href="index.html#loads">Loads</a>
       <a class="topbar__link" href="index.html#specs">Specs</a>
+      <a class="topbar__link" href="index.html#projects">Projects</a>
       <a class="topbar__link" href="index.html#faq">FAQ</a>
       <a class="topbar__cta lift" href="#top" aria-current="page">Plan your racks</a>
       <button class="topbar__burger press" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-menu-open>
@@ -60,7 +62,12 @@
 
   <main class="app" id="planner" aria-label="Rack planner">
     <aside class="app-side" aria-label="Planner settings">
-      <section class="step-panel" data-panel="1" aria-labelledby="p1-title">
+      <div class="step-tabs" role="tablist" aria-label="Planner steps">
+        <button type="button" class="step-tab" role="tab" id="step-tab-1" aria-controls="step-1" aria-selected="true" data-step-tab="1"><span class="step-tab__n">1</span>Room</button>
+        <button type="button" class="step-tab" role="tab" id="step-tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1" data-step-tab="2"><span class="step-tab__n">2</span>Racks</button>
+        <button type="button" class="step-tab" role="tab" id="step-tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1" data-step-tab="3"><span class="step-tab__n">3</span>Arrange</button>
+      </div>
+      <section class="step-panel" id="step-1" role="tabpanel" data-panel="1" aria-labelledby="p1-title">
               <p class="ff-eyebrow">Step 1</p>
               <h2 class="panel-title" id="p1-title">Room and goods</h2>
               <div class="panel-body">
@@ -115,9 +122,10 @@
                   </div>
                 </details>
               </div>
+              <div class="step-foot"><button type="button" class="btn btn-dark" data-step-go="2">Next: racks</button></div>
             </section>
 
-      <section class="step-panel" data-panel="2" aria-labelledby="p2-title">
+      <section class="step-panel" id="step-2" role="tabpanel" data-panel="2" aria-labelledby="p2-title">
               <p class="ff-eyebrow">Step 2</p>
               <h2 class="panel-title" id="p2-title">Racks</h2>
               <div class="panel-body">
@@ -211,9 +219,10 @@
                   </details>
                 </form>
               </div>
+              <div class="step-foot"><button type="button" class="link-btn" data-step-go="1">Back</button><button type="button" class="btn btn-dark" data-step-go="3">Next: arrange</button></div>
             </section>
 
-      <section class="step-panel" data-panel="3" aria-labelledby="p3-title">
+      <section class="step-panel" id="step-3" role="tabpanel" data-panel="3" aria-labelledby="p3-title">
               <p class="ff-eyebrow">Step 3</p>
               <h2 class="panel-title" id="p3-title">Arrange</h2>
               <div class="panel-body">
@@ -222,24 +231,25 @@
                   <button type="button" class="tool" id="auto-arrange">Auto arrange all racks</button>
                 </div>
               </div>
+              <div class="step-foot"><button type="button" class="link-btn" data-step-go="2">Back</button></div>
             </section>
     </aside>
     <section class="app-canvas" aria-label="Layout preview">
       <div class="preview">
-            <div class="context-bar" id="context-bar" aria-label="Edit selection">
+            <div class="context-bar" id="context-bar" role="group" aria-label="Edit selection">
               <div class="ctx" id="ctx-none"><p class="ctx-hint">Tap anything on the plan to edit it.</p></div>
 
               <div class="ctx" id="ctx-rack" hidden>
                 <strong class="ctx-title" id="ctx-rack-title">Rack 1</strong>
                 <div class="ctx-group" role="group" aria-label="Rack angle">
-                  <button type="button" class="tool tool-sq" id="angle-minus" aria-label="Turn 15 degrees left">↺</button>
+                  <button type="button" class="tool tool-sq" id="angle-minus" aria-label="Turn 15 degrees left" title="Turn 15 degrees left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.34-5.66"></path><path d="M4 4v5h5"></path></svg></button>
                   <label class="angle-field" for="rack-angle"><span class="visually-hidden">Angle in degrees</span><input id="rack-angle" type="number" min="0" max="359" step="1" inputmode="numeric"><span aria-hidden="true">°</span></label>
-                  <button type="button" class="tool tool-sq" id="angle-plus" aria-label="Turn 15 degrees right">↻</button>
+                  <button type="button" class="tool tool-sq" id="angle-plus" aria-label="Turn 15 degrees right" title="Turn 15 degrees right"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg></button>
                 </div>
-                <button type="button" class="tool" id="rack-align">Line up with wall</button>
-                <button type="button" class="tool" id="rack-rotate">Turn 90°</button>
-                <button type="button" class="tool" id="rack-duplicate">Duplicate</button>
-                <button type="button" class="tool tool-danger" id="rack-delete">Delete</button>
+                <button type="button" class="tool tool--icon" id="rack-align" title="Line up with wall"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18"></path><rect x="8" y="9" width="12" height="6"></rect></svg><span class="tool__label">Line up with wall</span></button>
+                <button type="button" class="tool tool--icon" id="rack-rotate" title="Turn 90°"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg><span class="tool__label">Turn 90°</span></button>
+                <button type="button" class="tool tool--icon" id="rack-duplicate" title="Duplicate"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11"></rect><path d="M5 15V5h10"></path></svg><span class="tool__label">Duplicate</span></button>
+                <button type="button" class="tool tool-danger tool--icon" id="rack-delete" title="Delete"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg><span class="tool__label">Delete</span></button>
               </div>
 
               <div class="ctx" id="ctx-corner" hidden>
@@ -260,24 +270,25 @@
                 <label class="angle-field" for="door-w"><span>Width</span><input id="door-w" type="number" min="0.6" max="4" step="0.05" inputmode="decimal"><span aria-hidden="true">m</span></label>
                 <div class="ctx-group" role="group" aria-label="Door opens"><button type="button" class="tool" data-swing="in">Opens in</button><button type="button" class="tool" data-swing="out">Opens out</button></div>
                 <div class="ctx-group" role="group" aria-label="Hinge side"><button type="button" class="tool tool-sq" data-hinge="left" aria-label="Hinge on the left">⇤</button><button type="button" class="tool tool-sq" data-hinge="right" aria-label="Hinge on the right">⇥</button></div>
-                <button type="button" class="tool tool-danger" id="door-delete">Delete</button>
+                <button type="button" class="tool tool-danger tool--icon" id="door-delete" title="Delete"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg><span class="tool__label">Delete</span></button>
               </div>
 
               <div class="ctx" id="ctx-obs" hidden>
                 <strong class="ctx-title" id="obstacle-title">Column 1</strong>
                 <label class="angle-field" for="obstacle-w"><span>W</span><input id="obstacle-w" type="number" min="0.2" max="30" step="0.1" inputmode="decimal"><span aria-hidden="true">m</span></label>
                 <label class="angle-field" for="obstacle-h"><span>D</span><input id="obstacle-h" type="number" min="0.2" max="30" step="0.1" inputmode="decimal"><span aria-hidden="true">m</span></label>
-                <button type="button" class="tool tool-danger" id="obstacle-delete">Delete</button>
+                <button type="button" class="tool tool-danger tool--icon" id="obstacle-delete" title="Delete"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg><span class="tool__label">Delete</span></button>
               </div>
+              <button type="button" class="tool ctx-done" id="ctx-done">Done</button>
             </div>
 
-            <div class="preview-head">
+            <div class="preview-head"><div class="pv-top"><a class="pv-back" href="index.html" aria-label="Back to the home page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 5 8 12 15 19"></polyline></svg></a><span class="pv-title" aria-hidden="true">Plan your racks</span></div>
               <div class="tabs view-switch" role="tablist" aria-label="Preview">
                 <span class="view-switch__pill" aria-hidden="true"></span>
                 <button type="button" role="tab" id="tab-3d" aria-controls="view-3d" aria-selected="true">3D</button>
                 <button type="button" role="tab" id="tab-plan" aria-controls="view-plan" aria-selected="false" tabindex="-1">Floor plan</button>
               </div>
-              <div class="head-right"><button type="button" class="issue-pill" id="issue-pill">All clear</button><label class="toggle"><input type="checkbox" id="show-goods"><span>Show goods</span></label></div>
+              <div class="head-right"><button type="button" class="issue-pill" id="issue-pill"></button><label class="toggle goods-chip"><input type="checkbox" id="show-goods" aria-label="Show goods on the racks"><svg class="goods-chip__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5 12 12l8-4.5M12 12v9"></path></svg><span>Goods</span></label><button type="button" class="view-size" data-view-size aria-pressed="false" aria-label="Bigger view" title="Bigger view"><svg class="view-size__open" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"></path></svg><svg class="view-size__close" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"></path></svg></button></div>
             </div>
 
             <div class="view" id="view-3d" role="tabpanel" aria-labelledby="tab-3d">
@@ -303,6 +314,7 @@
     </section>
   </main>
 
+  <dialog class="leave-dialog" id="leave-dialog" aria-labelledby="leave-title" aria-describedby="leave-text"><button type="button" class="leave-close" data-leave-stay aria-label="Stay on this page">&times;</button><h2 class="leave-title" id="leave-title">You haven't sent your layout</h2><p class="leave-text" id="leave-text">Your layout is not saved. Send it for a quote now, or you will lose it when you leave.</p><div class="leave-actions"><button type="button" class="btn btn-dark" data-open-quote data-leave-quote>Get a quote</button><button type="button" class="link-btn" data-leave-go>Leave without sending</button></div></dialog>
   <div class="drawer" id="quote-drawer" role="dialog" aria-modal="true" aria-labelledby="quote-title" hidden>
     <div class="drawer-scrim" data-close-quote></div>
     <div class="drawer-panel">
@@ -365,9 +377,9 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="js/main.js?v=20261215h"></script>
+<script src="js/main.js?v=20261221h"></script>
 </body>
 </html>
