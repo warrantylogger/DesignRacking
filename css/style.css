@@ -121,6 +121,9 @@ button.arrow-link {
   gap: 12px 24px;
 }
 .topbar__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--font-label);
   font-weight: 500;
   font-size: 18px;
@@ -136,7 +139,8 @@ button.arrow-link {
   font-size: 12px;
   text-transform: uppercase;
 }
-.topbar__link { padding: 12px 0; text-decoration: none; }
+/* A 44px tap area round each link, with no change to the spacing you see */
+.topbar__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; margin: 0 -8px; text-decoration: none; }
 .topbar__cta {
   display: flex;
   align-items: center;
@@ -222,7 +226,6 @@ button.arrow-link {
   overscroll-behavior: contain;
   background: #FFFFFF;
   color: var(--ink);
-  animation: drop .24s var(--ease) both;
 }
 .menu__top {
   flex: 0 0 auto;
@@ -277,7 +280,16 @@ button.arrow-link {
 .menu__link:nth-child(3) { animation-delay: .08s; }
 .menu__link:nth-child(4) { animation-delay: .12s; }
 .menu__link:nth-child(5) { animation-delay: .16s; }
+.menu__link:nth-child(6) { animation-delay: .2s; }
 .menu__arrow { flex: none; color: var(--blue); }
+@media (max-width: 600px) {
+  .menu__link { font-weight: 300; }
+}
+/* Short screens: smaller menu rows, so every link and both buttons fit */
+@media (max-height: 720px) {
+  .menu__link { min-height: 54px; font-size: 24px; }
+  .menu__foot { padding-top: 20px; gap: 14px; }
+}
 .menu__foot {
   margin-top: auto;
   padding: 32px var(--gutter) max(24px, env(safe-area-inset-bottom, 0px));
@@ -307,7 +319,6 @@ button.arrow-link {
 /* 6. Motion shared by both pages ------------------------------------------ */
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
 /* Small feedback on press and hover */
 .lift, .press, .nudge svg { transition: transform .2s var(--ease); }
@@ -322,6 +333,25 @@ button.arrow-link {
   .menu, .menu__link { animation: fade .25s ease both; }
   .lift, .press, .nudge svg, .topbar { transition: none; }
 }
+
+/* Skeleton handoff: while a photo loads it shows a soft moving shimmer, and when the
+   photo arrives it fades in over it */
+img.is-waiting {
+  background-color: #E6EAF0;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .6) 50%, rgba(255, 255, 255, 0) 70%);
+  background-repeat: no-repeat;
+  background-size: 220% 100%;
+  animation: dr-skel 1.3s linear infinite;
+}
+@keyframes dr-skel { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  img.is-waiting { animation: none; }
+}
+
+/* Tab highlights: where the browser can glide them from tab to tab (see site.js),
+   they do not also grow in */
+html.can-glide .tab::after,
+html.can-glide .load-tab::after { transition: none; }
 
 
 /* ##########################################################################
@@ -344,9 +374,12 @@ button.arrow-link {
   text-transform: uppercase;
 }
 
+/* Tablets and narrow windows read top to bottom: every heading starts at the left */
+@media (max-width: 1024px) {
+  :where(.home) .section-title { text-align: left; }
+}
 @media (max-width: 600px) {
   :where(.home) .section { padding-top: 48px; padding-bottom: 48px; }
-  :where(.home) .section-title { text-align: left; }
 }
 
 /* FAQ questions open and close without the default marker */
@@ -370,6 +403,9 @@ button.arrow-link {
 
 /* 2. Hero ----------------------------------------------------------------- */
 :where(.home) .hero {
+  /* How dark the overlay on the hero photo is: 0 = none, 1 = solid navy.
+     Phones and tablets use a top-to-bottom fade built from the same number. */
+  --hero-shade: .6;
   position: relative;
   height: clamp(560px, 60vw, 780px);
   overflow: hidden;
@@ -386,7 +422,7 @@ button.arrow-link {
 :where(.home) .hero__shade {
   position: absolute;
   inset: 0;
-  background: rgba(12, 24, 48, .28);
+  background: rgba(12, 24, 48, var(--hero-shade));
   pointer-events: none;
 }
 :where(.home) .hero__inner {
@@ -440,94 +476,47 @@ button.arrow-link {
 :where(.home) .hero__cta {
   display: none;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
-  max-width: 520px;
   padding-top: 20px;
   border-top: 1px solid rgba(255, 255, 255, .55);
   text-shadow: none;
 }
 
 @media (max-width: 1024px) {
-  :where(.home) .hero { height: 640px; }
-  :where(.home) .hero__shade { background: linear-gradient(180deg, rgba(12, 24, 48, .42) 0%, rgba(12, 24, 48, .1) 32%, rgba(12, 24, 48, .62) 100%); }
+  :where(.home) .hero { height: 640px; height: min(640px, 100vh); height: min(640px, 100svh); }
+  :where(.home) .hero__shade { background: linear-gradient(180deg, rgba(12, 24, 48, calc(var(--hero-shade) + .1)) 0%, rgba(12, 24, 48, calc(var(--hero-shade) - .15)) 32%, rgba(12, 24, 48, calc(var(--hero-shade) + .25)) 100%); }
   :where(.home) .hero__inner { justify-content: flex-end; padding-top: 96px; }
+  /* Intro on the left, "Get a quote" on the right, level with its last line */
   :where(.home) .hero__row {
-    flex-direction: column;
     flex-wrap: nowrap;
-    align-items: stretch;
+    align-items: flex-end;
+    gap: 20px;
     padding-top: 0;
     border-top: 0;
   }
   :where(.home) .hero__tag, :where(.home) .hero__down { display: none; }
-  :where(.home) .hero__intro-wrap { order: -1; flex: 0 0 auto; justify-content: flex-start; }
+  :where(.home) .hero__intro-wrap { order: -1; flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
   :where(.home) .hero__intro { max-width: 520px; font-size: 16px; }
-  :where(.home) .hero__cta { display: flex; }
+  :where(.home) .hero__cta { display: flex; flex: 0 0 auto; padding-top: 0; border-top: 0; }
 }
 @media (max-width: 1024px) and (max-height: 500px) {
   :where(.home) .hero { height: auto; min-height: 100vh; }
   :where(.home) .hero__inner { height: auto; }
 }
 @media (max-width: 600px) {
-  :where(.home) .hero { height: 600px; }
+  :where(.home) .hero { height: 600px; height: min(600px, 100vh); height: min(600px, 100svh); min-height: 460px; }
   :where(.home) .hero__title { margin-bottom: 16px; font-size: 44px; }
   :where(.home) .hero__intro { font-size: 15px; }
+  /* Narrow screens: the round arrow sits above its label, so the intro keeps its width */
+  :where(.home) .hero__cta .arrow-link { flex-direction: column-reverse; gap: 8px; font-size: 11px; text-align: center; }
 }
 @media (max-width: 380px) {
   :where(.home) .hero__title { font-size: 38px; }
 }
-
-/* 3. Action bar (phones, after the hero) ------------------------------------ */
-:where(.home) .dock { display: none; }
-:where(.home) .dock__quote { padding: 0 4px; color: #FFFFFF; white-space: nowrap; }
-:where(.home) .dock__plan {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 6px 0 18px;
-  background: var(--blue);
-  color: #FFFFFF;
-  text-decoration: none;
-  font-family: var(--font-label);
-  font-size: 12px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-:where(.home) .dock__circle {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .16);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-@media (max-width: 600px) {
-  :where(.home) .dock {
-    position: fixed;
-    left: max(12px, env(safe-area-inset-left, 0px));
-    right: max(12px, env(safe-area-inset-right, 0px));
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    z-index: 35;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 6px 6px 6px 14px;
-    background: rgba(14, 28, 48, .88);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    transform: translateY(calc(100% + 24px));
-    visibility: hidden;
-    transition: transform .24s var(--ease), visibility 0s .24s;
-  }
-  :where(.home) .dock.is-on {
-    transform: none;
-    visibility: visible;
-    transition: transform .24s var(--ease), visibility 0s;
-  }
+/* Phones on their side: the hero grows with its content (repeated after the phone rules) */
+@media (max-width: 1024px) and (max-height: 500px) {
+  :where(.home) .hero { height: auto; min-height: 100vh; }
 }
 
 /* 4. About ----------------------------------------------------------------- */
@@ -595,15 +584,34 @@ button.arrow-link {
   line-height: 1.5;
 }
 :where(.home) .photo-card__caption strong { font-weight: 500; }
+/* The link's words are read out everywhere and shown on phones */
+:where(.home) .photo-card__more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@media (max-width: 1024px) {
-  :where(.home) .photo-card--tall, :where(.home) .about__text { flex-basis: 300px; }
+/* Tablets: heading and intro first, then the two photos side by side */
+@media (min-width: 601px) and (max-width: 1024px) {
+  :where(.home) .about {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    padding-top: 72px;
+  }
+  :where(.home) .about__text { display: contents; }
+  :where(.home) .about__title { grid-column: 1 / -1; grid-row: 1; text-align: left; }
+  :where(.home) .about__intro { grid-column: 1 / -1; grid-row: 2; margin: 0 0 16px; max-width: 520px; text-align: left; }
+  :where(.home) .photo-card--tall, :where(.home) .photo-card--wide { grid-row: 3; aspect-ratio: 1 / 1; }
+  :where(.home) .photo-card--tall { grid-column: 1; }
+  :where(.home) .photo-card--wide { grid-column: 2; }
+  :where(.home) .photo-card__caption { padding: 16px 18px; }
 }
+/* Phones: unlike the rack list, these photos are tall and run edge to edge, each with
+   a small white caption card floating on it and the round arrow, as on computers. */
 @media (max-width: 600px) {
-  :where(.home) .about { padding-top: 48px; }
-  :where(.home) .about__text { order: -1; }
+  :where(.home) .about { row-gap: 32px; padding-top: 48px; }
+  :where(.home) .about__text { order: -1; gap: 20px; }
   :where(.home) .about__title, :where(.home) .about__intro { text-align: left; margin: 0; }
-  :where(.home) .photo-card--tall { aspect-ratio: 4 / 3; }
+  :where(.home) .photo-card--tall, :where(.home) .photo-card--wide { aspect-ratio: 1 / 1.05; margin: 0 calc(var(--gutter) * -1); }
+  :where(.home) .photo-card__caption { left: 12px; right: 12px; bottom: 12px; gap: 12px; padding: 14px 14px 14px 16px; }
+  :where(.home) .photo-card__caption p { font-size: 14px; }
 }
 
 /* 5. Our racks ------------------------------------------------------------- */
@@ -639,83 +647,107 @@ button.arrow-link {
 :where(.home) .tab { transition: color .2s ease; }
 :where(.home) .tab[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
 
-/* Sliding underline: once the script runs, one line slides between choices
-   (without the script, the chosen tab keeps its own underline) */
+/* Underline under the chosen tab: each tab draws its own and it grows in from the
+   left. Pure CSS, so it always sits exactly under its tab in every browser. */
 :where(.home) .tabs, :where(.home) .load-tabs { position: relative; }
-:where(.home) .slide-line {
+:where(.home) .tab, :where(.home) .load-tab { position: relative; }
+:where(.home) .tab[aria-selected="true"], :where(.home) .load-tab[aria-pressed="true"] { border-bottom-color: transparent; }
+:where(.home) .tab::after, :where(.home) .load-tab::after {
+  content: "";
   position: absolute;
-  top: 0;
   left: 0;
-  width: 1px;
+  right: 0;
+  bottom: -2px;
   height: 2px;
   background: var(--blue);
-  transform-origin: 0 0;
-  pointer-events: none;
-  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
   transition: transform .26s var(--ease-move);
 }
-:where(.home) .has-line > .slide-line { opacity: 1; }
-:where(.home) .has-line > .tab[aria-selected="true"],
-:where(.home) .has-line > .load-tab[aria-pressed="true"] { border-bottom-color: transparent; }
+:where(.home) .tab[aria-selected="true"]::after, :where(.home) .load-tab[aria-pressed="true"]::after { transform: scaleX(1); }
 
 :where(.home) .rack-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
+/* Each rack is a photo card: a navy shade, the words centred in white, the load in a
+   dark panel and a round arrow in the corner. The whole card opens the quote. */
 :where(.home) .rack-card {
-  flex: 1 1 360px;
+  position: relative;
   min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 5 / 4;
+  padding: 64px 32px 80px;
+  background: var(--navy);
+  color: #FFFFFF;
+  text-align: center;
 }
-:where(.home) .rack-card:nth-child(2) { margin-top: 56px; }
-:where(.home) .rack-card__media { overflow: hidden; background: var(--surface-2); }
 :where(.home) .rack-card__img {
-  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  height: 100%;
   object-fit: cover;
 }
-:where(.home) .rack-card__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
+:where(.home) .rack-card__shade { position: absolute; inset: 0; z-index: -1; background: rgba(10, 22, 44, .6); }
+:where(.home) .rack-card__body { display: flex; flex-direction: column; align-items: center; max-width: 420px; }
+:where(.home) .rack-card__colours {
+  margin-bottom: 16px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  font-family: var(--font-label);
+  font-size: 12px;
+  text-transform: uppercase;
 }
 :where(.home) .rack-card__name {
   margin: 0;
   font-family: var(--font-label);
   font-weight: 500;
-  font-size: 15px;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.15;
   text-transform: uppercase;
 }
-:where(.home) .rack-card__spec { font-size: 13px; color: var(--muted-2); }
-:where(.home) .rack-card__use { margin: 0; font-size: 14px; color: var(--text-2); }
-:where(.home) .rack-card__link {
-  align-self: flex-start;
+:where(.home) .rack-card__use { margin: 10px 0 0; font-size: 15px; color: rgba(255, 255, 255, .86); }
+:where(.home) .rack-card__fact {
+  margin: 24px 0 0;
+  padding: 12px 22px;
+  background: rgba(17, 17, 17, .92);
+  font-size: 13px;
+  color: rgba(255, 255, 255, .8);
+}
+:where(.home) .rack-card__fact strong { margin-right: 4px; font-family: var(--font-label); font-weight: 500; font-size: 22px; color: #FFFFFF; }
+:where(.home) .rack-card__fact--text { font-size: 15px; color: #FFFFFF; }
+/* The link covers the whole card; its words are read out, the arrow is what shows */
+:where(.home) .rack-card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+:where(.home) .rack-card__link:focus-visible { outline: none; }
+:where(.home) .rack-card__link:focus-visible::after { outline: 3px solid #FFFFFF; outline-offset: -6px; }
+:where(.home) .rack-card__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:where(.home) .rack-card__go {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--ink);
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--blue);
-  text-decoration: none;
-  font-family: var(--font-label);
-  font-size: 12px;
-  text-transform: uppercase;
+  justify-content: center;
 }
+:where(.home) .rack-card__go svg { transition: transform .2s var(--ease); }
 
+/* Tablets and phones: the tabs stay on one line and scroll sideways */
 @media (max-width: 1024px) {
-  :where(.home) .rack-card { flex-basis: 300px; }
-}
-@media (max-width: 600px) {
-  /* Tabs scroll sideways, cards swipe */
   :where(.home) .tabs {
     flex-wrap: nowrap;
-    gap: 24px;
+    gap: 28px;
     margin: 0 calc(var(--gutter) * -1) 28px;
     padding: 0 var(--gutter);
     overflow-x: auto;
@@ -725,20 +757,13 @@ button.arrow-link {
   :where(.home) .tabs::-webkit-scrollbar { display: none; }
   :where(.home) .tabs__divider { display: none; }
   :where(.home) .tab { flex: 0 0 auto; white-space: nowrap; }
-  :where(.home) .rack-panel {
-    flex-wrap: nowrap;
-    gap: 16px;
-    margin: 0 calc(var(--gutter) * -1);
-    padding: 0 var(--gutter) 4px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 var(--gutter);
-    scrollbar-width: none;
-  }
-  :where(.home) .rack-panel::-webkit-scrollbar { display: none; }
-  :where(.home) .rack-card { flex: 0 0 84%; scroll-snap-align: start; }
-  :where(.home) .rack-card:nth-child(2) { margin-top: 0; }
-  :where(.home) .rack-card__head { flex-direction: column; align-items: flex-start; gap: 2px; }
+  :where(.home) .rack-card { aspect-ratio: 1 / 1; padding: 64px 20px 80px; }
+}
+/* Phones: the tabs scroll sideways on one line; the chosen tab's two cards stack */
+@media (max-width: 600px) {
+  :where(.home) .rack-panel { display: flex; flex-direction: column; gap: 16px; }
+  :where(.home) .rack-card { aspect-ratio: auto; min-height: min(108vw, 420px); }
+  :where(.home) .rack-card__name { font-size: clamp(22px, 7vw, 28px); }
 }
 
 /* 6. Load per level -------------------------------------------------------- */
@@ -871,12 +896,13 @@ button.arrow-link {
   :where(.home) .load-card__type { padding: 0; background: none; color: var(--muted); font-size: 11px; }
   :where(.home) .load-card__kg { font-size: 56px; }
   :where(.home) .load-card__meta { align-self: stretch; padding-top: 14px; border-top: 1px solid var(--line); }
+  /* Heading, intro and choices line up with the card's left edge */
+  :where(.home) .loads__title, :where(.home) .loads__intro { margin-left: 0; margin-right: 0; text-align: left; }
+  :where(.home) .loads__intro { margin-top: 0; }
+  :where(.home) .load-tabs { max-width: none; margin: 0 var(--gutter) 24px; }
 }
 @media (max-width: 600px) {
   :where(.home) .loads { padding: 48px 0; }
-  :where(.home) .loads__title, :where(.home) .loads__intro { margin-left: 0; margin-right: 0; text-align: left; }
-  :where(.home) .loads__intro { margin-top: 0; }
-  :where(.home) .load-tabs { margin: 0 var(--gutter) 24px; }
   :where(.home) .load-card { padding: 28px 20px 24px; }
   :where(.home) .load-card__kg { font-size: 44px; }
   :where(.home) .load-card__cta { align-self: stretch; }
@@ -953,49 +979,156 @@ button.arrow-link {
 :where(.home) .is-orange { background: var(--beam-orange); }
 :where(.home) .is-white { background: var(--white-shelf); box-shadow: inset 0 0 0 1px #C9CCD0; }
 
-/* Shelf panel: steel thickness and deck choices */
-:where(.home) .panels { display: flex; flex-wrap: wrap; gap: 28px 40px; }
-:where(.home) .panels__steel {
-  flex: 1 1 300px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* Shelf panel: a close-up photo of each panel and deck (WebP, 4:3) */
+:where(.home) .panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+  gap: 32px;
 }
-:where(.home) .panels__decks {
-  flex: 3 1 560px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+:where(.home) .panels__steel, :where(.home) .panels__decks { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+:where(.home) .closeup {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #FFFFFF;
 }
-:where(.home) .steel { display: flex; align-items: center; gap: 14px; }
-:where(.home) .steel__img { flex: 0 0 140px; }
-:where(.home) .steel__img svg, :where(.home) .deck svg { display: block; width: 100%; height: auto; }
-:where(.home) .steel__rows { flex: 1 1 auto; min-width: 0; }
+:where(.home) .steel { display: flex; flex-direction: column; gap: 6px; }
+:where(.home) .steel__rows { min-width: 0; }
 :where(.home) .steel__row {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
 }
 :where(.home) .steel__row:last-child { border-bottom: 0; }
-:where(.home) .decks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 16px;
-}
-:where(.home) .deck { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-:where(.home) .deck figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); }
-:where(.home) .deck strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink); }
+:where(.home) .decks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 16px; }
+:where(.home) .deck { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+:where(.home) .deck figcaption { font-size: 13px; line-height: 1.45; color: var(--muted); }
+:where(.home) .deck strong { display: block; margin-bottom: 2px; font-size: 14px; font-weight: 500; color: var(--ink); }
 
+/* Desktop: both labels take two lines, so the photos start in line */
+@media (min-width: 1025px) {
+  :where(.home) .panels .spec-card__sub { display: flex; align-items: flex-end; min-height: 2.8em; margin: 0; line-height: 1.4; }
+}
 @media (max-width: 1024px) {
   :where(.home) .spec-card--half { flex-basis: 300px; }
+  :where(.home) .panels { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  :where(.home) .steel { flex-direction: row; align-items: center; gap: 20px; }
+  :where(.home) .steel__img { flex: 0 0 40%; width: 40%; }
+  :where(.home) .steel__rows { flex: 1 1 auto; }
 }
 @media (max-width: 600px) {
-  :where(.home) .decks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(.home) .spec-card { padding: 28px 20px; }
+  :where(.home) .steel { flex-direction: column; align-items: stretch; gap: 6px; }
+  :where(.home) .steel__img { width: 100%; aspect-ratio: 16 / 10; }
+  :where(.home) .decks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+}
+
+/* 9b. Projects: a carousel. The project in focus is large in the middle; its neighbours
+   sit at the sides, smaller and fading toward the page edge. Swipe, scroll, tap a
+   neighbour or use the arrows. */
+:where(.home) .projects { max-width: none; padding-left: 0; padding-right: 0; overflow: hidden; }
+:where(.home) .projects__title { padding: 0 var(--gutter); text-align: center; }
+:where(.home) .projects__stage {
+  position: relative;
+  /* the middle project's width, and the space left at each side for its neighbours */
+  --slide: min(62vw, 900px);
+  --side: calc((100vw - var(--slide)) / 2);
+}
+@supports (width: 1cqw) {
+  :where(.home) .projects__stage { container-type: inline-size; --slide: min(62cqw, 900px); --side: calc((100cqw - var(--slide)) / 2); }
+}
+:where(.home) .projects__track {
+  position: relative;
+  display: flex;
+  gap: clamp(16px, 2.8vw, 40px);
+  margin: 0;
+  padding: 0 var(--side);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+:where(.home) .projects__track::-webkit-scrollbar { display: none; }
+:where(.home) .projects__track:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+:where(.home) .project {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  cursor: pointer;
+}
+:where(.home) .project.is-current { cursor: auto; }
+:where(.home) .project__media {
+  background: var(--surface-2);
+  transform: scale(.72);
+  opacity: .9;
+  transition: transform .45s var(--ease), opacity .45s var(--ease);
+}
+/* Neighbours shrink toward the middle project and fade toward the page edge */
+:where(.home) .project.is-before .project__media { transform-origin: right center; }
+:where(.home) .project.is-after .project__media { transform-origin: left center; }
+:where(.home) .project.is-current .project__media { transform: none; opacity: 1; }
+/* The side areas fade to the page colour toward the screen edge */
+:where(.home) .projects__stage::before, :where(.home) .projects__stage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--side);
+  pointer-events: none;
+}
+/* A light fade, so the side projects stay visible */
+:where(.home) .projects__stage::before { left: 0; background: linear-gradient(to right, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 75%); }
+:where(.home) .projects__stage::after { right: 0; background: linear-gradient(to left, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 75%); }
+:where(.home) .project__img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+:where(.home) .project__text { text-align: center; opacity: 0; transition: opacity .3s ease; }
+:where(.home) .project.is-current .project__text { opacity: 1; }
+:where(.home) .project__name { margin: 0 0 8px; font-family: var(--font-label); font-weight: 500; font-size: 18px; text-transform: uppercase; }
+:where(.home) .project__meta { margin: 0; font-size: 14px; color: var(--muted); }
+/* White round arrows on the neighbours, level with the middle of the photo */
+:where(.home) .projects__btn {
+  position: absolute;
+  top: calc(var(--slide) * 5 / 16);
+  z-index: 2;
+  background: #FFFFFF;
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 24px -10px rgba(10, 22, 44, .45);
+  transition: opacity .2s ease, background-color .2s ease, color .2s ease;
+}
+:where(.home) .projects__btn--prev { left: calc(var(--side) / 2); }
+:where(.home) .projects__btn--next { left: calc(100% - var(--side) / 2); }
+:where(.home) .projects__btn:disabled { opacity: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  :where(.home) .projects__btn:hover { background: var(--blue); color: #FFFFFF; }
+}
+@media (max-width: 1024px) {
+  :where(.home) .projects__stage { --slide: 74vw; }
+  @supports (width: 1cqw) { :where(.home) .projects__stage { --slide: 74cqw; } }
+}
+/* Phones: the middle photo takes most of the width; the arrows sit on its edges */
+@media (max-width: 600px) {
+  :where(.home) .projects__stage { --slide: 84vw; }
+  @supports (width: 1cqw) { :where(.home) .projects__stage { --slide: 84cqw; } }
+  :where(.home) .projects__track { gap: 12px; }
+  :where(.home) .project { gap: 16px; }
+  :where(.home) .project__media { transform: scale(.82); }
+  :where(.home) .project__name { font-size: 16px; }
+  :where(.home) .projects__btn { width: 40px; height: 40px; }
+  :where(.home) .projects__btn--prev { left: calc(var(--side) + 4px); }
+  :where(.home) .projects__btn--next { left: calc(100% - var(--side) - 4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.home) .project__media, :where(.home) .project__text { transition: none; }
 }
 
 /* 9. FAQ ------------------------------------------------------------------ */
@@ -1114,9 +1247,11 @@ button.arrow-link {
 :where(.home) .footer__shade {
   position: absolute;
   inset: 0;
-  background: rgba(10, 22, 44, .62);
+  background: linear-gradient(to top, rgba(10, 22, 44, .88) 0%, rgba(10, 22, 44, .55) 45%, rgba(10, 22, 44, .2) 100%);
   pointer-events: none;
 }
+/* "Get a quote." on the left, the button on the right, level with its last line */
+:where(.home) .footer__panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: end; column-gap: 20px; }
 :where(.home) .footer__title {
   position: relative;
   margin: 0;
@@ -1127,49 +1262,34 @@ button.arrow-link {
   text-transform: uppercase;
   color: rgba(255, 255, 255, .94);
 }
+/* The title scales with the panel, leaving room for the button beside it */
+@supports (width: 1cqi) {
+  :where(.home) .footer__panel { container-type: inline-size; }
+  :where(.home) .footer__title { font-size: clamp(36px, calc((100cqi - 280px) / 5.4), 124px); }
+}
 :where(.home) .footer__actions {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
-}
-:where(.home) .glass-links {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 0 6px;
-  background: rgba(255, 255, 255, .1);
-  border: 1px solid rgba(255, 255, 255, .28);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  font-family: var(--font-label);
-  text-transform: uppercase;
-}
-:where(.home) .glass-links__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  color: #FFFFFF;
-  text-decoration: none;
-  font-size: 12px;
 }
 :where(.home) .footer__top {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 18px;
+  gap: 16px;
+  min-height: 52px;
+  padding: 0 24px;
   background: var(--blue);
-  border: 1px solid rgba(255, 255, 255, .3);
   color: #FFFFFF;
   text-decoration: none;
   font-family: var(--font-label);
-  font-size: 12px;
+  font-size: 13px;
+  white-space: nowrap;
   text-transform: uppercase;
 }
+:where(.home) .footer__top svg { flex: none; }
 
 @media (max-width: 1024px) {
   :where(.home) .footer { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
@@ -1184,10 +1304,6 @@ button.arrow-link {
 @media (max-width: 600px) {
   :where(.home) .footer__panel { min-height: 420px; }
   :where(.home) .footer__info { grid-template-columns: minmax(0, 1fr); }
-  :where(.home) .glass-links { width: 100%; flex-direction: column; padding: 0 18px; }
-  :where(.home) .glass-links__link { width: 100%; min-height: 56px; justify-content: space-between; padding: 0; }
-  :where(.home) .glass-links__link + .glass-links__link { border-top: 1px solid rgba(255, 255, 255, .28); }
-  :where(.home) .footer__top { padding: 0; background: none; border: 0; }
 }
 
 /* 11. Motion on this page --------------------------------------------------- */
@@ -1213,12 +1329,29 @@ button.arrow-link {
   :where(.home) a:hover { opacity: .8; }
   :where(.home) .nudge-down:hover svg { transform: translateY(3px); }
   :where(.home) .rack-card:hover .rack-card__img { transform: scale(1.04); }
+  :where(.home) .rack-card:hover .rack-card__go svg { transform: translateX(3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :where(.home) .anim-rise, :where(.home) .reveal { animation: fade .25s ease both; animation-timeline: auto; }
   :where(.home) .anim-settle { animation: none; }
-  :where(.home) .nudge-down svg, :where(.home) .rack-card__img, :where(.home) .faq__plus, :where(.home) .dock, :where(.home) .dock.is-on, :where(.home) .slide-line, :where(.home) .tab, :where(.home) .load-tab { transition: none; }
+  :where(.home) .nudge-down svg, :where(.home) .rack-card__img, :where(.home) .rack-card__go svg, :where(.home) .faq__plus, :where(.home) .tab, :where(.home) .load-tab, :where(.home) .tab::after, :where(.home) .load-tab::after { transition: none; }
+}
+
+/* 12. Phones: easier reading ------------------------------------------------ */
+@media (max-width: 600px) {
+  /* The thin display face is hard to read small: one step heavier */
+  :where(.home) .hero__title, :where(.home) .section-title, :where(.home) .about__title, :where(.home) .loads__title, :where(.home) .faq__title, :where(.home) .load-card__kg, :where(.home) .footer__title { font-weight: 300; }
+  /* No label below 12px */
+  :where(.home) .spec-card__sub, :where(.home) .footer__heading, :where(.home) .load-card__type { font-size: 12px; }
+}
+/* Phones: the title gets the full width, the button its own full-width row below,
+   so its words stay on one line and it is easy to reach with a thumb */
+@media (max-width: 600px) {
+  :where(.home) .footer__panel { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 24px; min-height: 380px; padding: 24px 20px 20px; }
+  :where(.home) .footer__title { font-size: clamp(32px, 11vw, 56px); }
+  :where(.home) .footer__actions { display: block; }
+  :where(.home) .footer__top { display: flex; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 20px; }
 }
 
 
@@ -1591,13 +1724,6 @@ body:where(.app-page) { margin: 0; background: var(--bg); color: var(--text); fo
 :where(.app-page) .form-error[hidden] { display: none; }
 
 /* ---------- Toast ---------- */
-:where(.app-page) .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 70; transform: translateX(-50%); max-width: min(92vw, 480px); padding: 12px 20px; border-radius: 6px; background: var(--ink); color: var(--on-ink); font-size: 0.9375rem; box-shadow: var(--shadow); }
-:where(.app-page) .toast[hidden] { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  :where(.app-page) .toast:not([hidden]) { animation: pl-toastIn .35s cubic-bezier(.2, .7, .2, 1); }
-  :where(.app-page) .toast.is-out { opacity: 0; transform: translate(-50%, 10px); transition: opacity .3s ease, transform .3s ease; }
-}
-@keyframes pl-toastIn { from { opacity: 0; transform: translate(-50%, 16px); } }
 
 /* ---------- Mobile quote bar ---------- */
 :where(.app-page) .mobile-cta { display: none; }
@@ -1605,7 +1731,6 @@ body:where(.app-page) { margin: 0; background: var(--bg); color: var(--text); fo
   :where(.app-page) .mobile-cta { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; padding: 8px; border-radius: 6px; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: var(--shadow); transition: transform .3s ease, opacity .3s ease; }
   :where(.app-page) .mobile-cta .btn { min-height: 46px; padding: 0 12px; }
   :where(.app-page) .mobile-cta.is-hidden { transform: translateY(140%); opacity: 0; pointer-events: none; }
-  :where(.app-page) .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ---------- Services bento ---------- */
@@ -2182,7 +2307,6 @@ html body.ff.app-page .tabs [role=tab][aria-selected=true] { background: var(--a
 html body.ff.app-page .issue-pill { font-family: var(--label); font-size: 12px; text-transform: uppercase; letter-spacing: 0; }
 html body.ff.app-page .link-btn { color: var(--action); }
 html body.ff.app-page .drawer-panel { box-shadow: -24px 0 60px -40px rgba(0, 0, 0, .45); }
-html body.ff.app-page .toast { background: #111111; }
 
 /* Phones and tablets: burger at the right, full-screen menu like the landing page */
 
@@ -2235,3 +2359,564 @@ html body.ff.app-page { --app-bar-h: var(--page-bar); }
 @media (max-width: 1024px) {
   html body.ff.app-page { --app-bar-h: calc(var(--bar) + env(safe-area-inset-top, 0px)); }
 }
+
+/* Planner layout (added after the planner's own rules)
+   Desktop 1025px+    settings left (about a third), preview right, pinned at full height
+   700 to 1024px      same two columns, settings a little wider (tablets, side panels)
+   Phones under 700px slim preview pinned at the top, steps below, total and
+                      "Get a quote" in a bar at the bottom of the screen          */
+
+/* ---------- Every size ---------- */
+
+/* Load total: the display faces draw "t" like a dagger; use the body face */
+html body.ff.app-page .total-big { font-family: var(--sans, 'Inter', sans-serif); font-weight: 500 !important; letter-spacing: -0.01em; }
+
+/* Selection tools: one slim row, only while something on the plan is picked */
+html body.ff.app-page .context-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: #FFFFFF;
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+html body.ff.app-page .context-bar::-webkit-scrollbar { display: none; }
+html body.ff.app-page .context-bar.is-empty,
+html body.ff.app-page .context-bar:has(#ctx-none:not([hidden])) { display: none; }
+html body.ff.app-page .ctx:not([hidden]) { display: flex; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; align-items: center; gap: 6px; }
+html body.ff.app-page .context-bar .ctx-done { flex: none; }
+html body.ff.app-page .ctx-group { display: flex; flex: none; align-items: center; gap: 4px; }
+html body.ff.app-page .ctx-title { flex: none; padding: 0 6px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+html body.ff.app-page .context-bar .tool {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+html body.ff.app-page .context-bar .tool:hover:not(:disabled) { background: var(--surface-2); }
+html body.ff.app-page .context-bar .tool-sq { width: 40px; padding: 0; }
+html body.ff.app-page .context-bar .tool-danger { margin-left: auto; background: transparent; border-color: transparent; color: var(--danger); text-decoration: none; }
+html body.ff.app-page .context-bar .tool[aria-pressed=true] { background: var(--action); color: #FFFFFF; border-color: var(--action); }
+/* Angle: one box with the number and the degree sign inside */
+html body.ff.app-page .context-bar .angle-field { flex: none; gap: 2px; min-height: 40px; padding: 0 10px 0 6px; border: 1px solid var(--line); background: #FFFFFF; font-size: 0.875rem; }
+html body.ff.app-page .context-bar .angle-field input { width: 40px; min-height: 38px; padding: 0; border: 0; background: transparent; text-align: right; font-size: 0.875rem; -moz-appearance: textfield; appearance: textfield; }
+html body.ff.app-page .context-bar .angle-field input::-webkit-inner-spin-button,
+html body.ff.app-page .context-bar .angle-field input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+html body.ff.app-page .context-bar .angle-field:focus-within { outline: 2px solid var(--action); outline-offset: -1px; }
+/* Done closes the tools */
+html body.ff.app-page .context-bar .ctx-done { margin-left: 4px; padding: 0 16px; border-color: var(--action); background: var(--action); color: #FFFFFF; font-family: var(--label, 'Lexend Exa', sans-serif); font-size: 12px; text-transform: uppercase; }
+html body.ff.app-page .context-bar .ctx-done:hover:not(:disabled) { background: var(--action); filter: brightness(1.1); }
+/* Narrow two-column layouts: the row may wrap rather than hide tools off the edge */
+@container preview (max-width: 420px) {
+  html body.ff.app-page .context-bar, html body.ff.app-page .ctx:not([hidden]) { flex-wrap: wrap; }
+}
+/* Phones: the picked rack is highlighted on the plan, so its name can go and every tool fits */
+@media (max-width: 559px) {
+  html body.ff.app-page .ctx-title { display: none; }
+  html body.ff.app-page .ctx:not([hidden]) { justify-content: space-between; gap: 4px; }
+  html body.ff.app-page .context-bar .tool-danger { margin-left: 0; }
+  /* The angle box is there for exact turns; the 15 degree buttons can go to make room */
+  html body.ff.app-page #angle-minus, html body.ff.app-page #angle-plus { display: none; }
+}
+/* Goods only show in the 3D view, so the Goods button only shows there */
+html body.ff.app-page .preview.is-plan .goods-chip { display: none; }
+html body.ff.app-page .preview.is-plan .view-size { margin-left: auto; }
+/* Icons only, unless the preview itself is wide enough for the words too
+   (the words always stay for screen readers and show as a tooltip) */
+html body.ff.app-page .app-canvas .preview { container-type: inline-size; container-name: preview; }
+html body.ff.app-page .context-bar .tool--icon { width: 40px; padding: 0; }
+html body.ff.app-page .context-bar .tool--icon .tool__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container preview (min-width: 820px) {
+  html body.ff.app-page .context-bar .tool--icon { width: auto; padding: 0 12px; }
+  html body.ff.app-page .context-bar .tool--icon .tool__label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+
+/* Problems: one compact message under the preview controls, not a banner over the page */
+html body.ff.app-page .preview .plan-alert {
+  position: static;
+  z-index: auto;
+  margin: 0;
+  padding: 8px 6px 8px 12px;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  box-shadow: none;
+}
+html body.ff.app-page .preview .plan-alert-icon { width: 20px; height: 20px; margin: 0; font-size: 0.75rem; }
+html body.ff.app-page .preview .plan-alert-title { margin: 0; font-size: 0.8125rem; }
+html body.ff.app-page .preview .plan-alert-close { width: 36px; height: 36px; margin: 0; font-size: 1.25rem; }
+html body.ff.app-page .preview.has-alert .issue-pill { display: none; }
+
+/* Step tabs: Room, Racks, Arrange */
+html body.ff.app-page .step-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #FFFFFF;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+html body.ff.app-page .step-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 8px;
+  position: relative;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  font-family: var(--label, 'Lexend Exa', sans-serif);
+  font-size: 12px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+/* The underline is drawn on the chosen tab and glides over from the last one (site.js) */
+html body.ff.app-page .step-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--action);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+html body.ff.app-page .step-tab[aria-selected=true]::after { transform: none; }
+html body.ff.app-page .step-tab__n {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentColor;
+  font-family: var(--sans, 'Inter', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+}
+html body.ff.app-page .step-tab[aria-selected=true] { color: var(--action); }
+html body.ff.app-page .step-tab[aria-selected=true] .step-tab__n { background: var(--action); border-color: var(--action); color: #FFFFFF; }
+html body.ff.app-page .step-tab:focus-visible { outline: 2px solid var(--action); outline-offset: -2px; }
+
+/* One step on screen at a time (only once the script has set up the tabs) */
+html body.ff.app-page.has-steps .app-side .step-panel:not(.is-current) { display: none; }
+html body.ff.app-page.has-steps .app-side .step-panel > .ff-eyebrow { display: none; }
+html body:not(.has-steps).ff.app-page .step-tabs, html body:not(.has-steps).ff.app-page .step-foot { display: none; }
+
+/* Back and Next at the foot of each step */
+html body.ff.app-page .step-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+html body.ff.app-page .step-foot .btn { min-height: 48px; margin-left: auto; padding: 0 22px; }
+
+/* Preview controls: 3D / Floor plan on the left; goods and status on the right */
+html body.ff.app-page .preview-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0; }
+html body.ff.app-page .head-right { display: contents; }
+html body.ff.app-page .goods-chip { margin-left: auto; }
+/* The status gets its own line under the controls, so nothing else moves */
+html body.ff.app-page .issue-pill { order: 5; flex: 1 0 100%; display: flex; align-items: center; justify-content: flex-start; text-align: left; }
+@media (min-width: 1200px) {
+  html body.ff.app-page .issue-pill { flex: 0 0 auto; }
+}
+
+/* 3D / Floor plan: one two-part switch */
+/* The outline is a shadow drawn under the buttons, so the blue block covers it edge to edge */
+html body.ff.app-page .view-switch { display: inline-grid; grid-template-columns: auto auto; gap: 0; padding: 0; border: 0; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
+html body.ff.app-page .view-switch [role=tab] { min-height: 40px; padding: 0 16px; box-shadow: none; color: var(--text-2); }
+/* The chosen view is coloured by CSS, not by the measured sliding block, so the blue
+   always fills its button exactly, in every browser */
+html body.ff.app-page .view-switch .view-switch__pill { display: none; }
+/* The blue pill is drawn on the chosen view's button, filling it exactly, and glides
+   over from the other button when you switch (site.js) */
+html body.ff.app-page .view-switch [role=tab] { position: relative; isolation: isolate; background: transparent; transition: color .2s ease; }
+html body.ff.app-page .view-switch [role=tab]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--action);
+  transform-origin: left center;
+  opacity: 0;
+}
+html body.ff.app-page .view-switch [role=tab][aria-selected=true],
+html body.ff.app-page .view-switch.has-pill [role=tab][aria-selected=true] { background: transparent; color: #FFFFFF; }
+html body.ff.app-page .view-switch [role=tab][aria-selected=true]::before { opacity: 1; }
+
+/* 3D view and floor plan: a soft moving placeholder while the page loads (they are
+   empty until the planner has drawn them), then the drawing fades in (site.js) */
+html body.ff.app-page .stage:empty,
+html body.ff.app-page #plan-view:empty {
+  background-color: #E6EAF0;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .6) 50%, rgba(255, 255, 255, 0) 70%);
+  background-repeat: no-repeat;
+  background-size: 220% 100%;
+  animation: dr-skel 1.3s linear infinite;
+}
+
+/* Status: only shows while something needs checking (no "All clear" pop-up) */
+html body.ff.app-page .issue-pill { min-height: 40px; }
+html body.ff.app-page .issue-pill:not(.is-bad) { display: none; }
+
+/* Goods: a chip with a box icon; blue when goods are shown */
+html body.ff.app-page .goods-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: #FFFFFF;
+  color: var(--text-2);
+  font-family: var(--label, 'Lexend Exa', sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+html body.ff.app-page .goods-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; opacity: 0; cursor: pointer; }
+html body.ff.app-page .goods-chip__icon { flex: none; }
+html body.ff.app-page .goods-chip.is-on, html body.ff.app-page .goods-chip:has(input:checked) { background: #EAF0F8; border-color: var(--action); color: var(--action); }
+html body.ff.app-page .goods-chip:has(input:focus-visible) { outline: 2px solid var(--action); outline-offset: 2px; }
+
+/* Back arrow and title over the view: phones only */
+html body.ff.app-page .pv-top { display: none; }
+/* Bigger view: an icon button, phones only */
+html body.ff.app-page .view-size { display: none; }
+html body.ff.app-page .view-size__close { display: none; }
+html body.ff.app-page .view-size[aria-pressed=true] .view-size__open { display: none; }
+html body.ff.app-page .view-size[aria-pressed=true] .view-size__close { display: block; }
+
+/* ---------- 700px and wider, and phones on their side: two columns, preview pinned at full height ---------- */
+@media (min-width: 700px), (min-width: 560px) and (max-height: 500px) {
+  html body.ff.app-page .lp-title { padding: 18px 0 12px; margin-bottom: 8px; }
+  html body.ff.app-page .lp-title h1 { font-size: clamp(22px, 2.6vw, 34px); }
+  html body.ff.app-page .lp-title p { font-size: 14px; max-width: 420px; }
+  html body.ff.app-page .app {
+    display: grid;
+    grid-template-columns: minmax(280px, 44%) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding: 4px clamp(12px, 2vw, 24px) 24px;
+    min-height: 0;
+  }
+  html body.ff.app-page .app-side { position: static; max-height: none; overflow: visible; display: grid; gap: 0; }
+  html body.ff.app-page .step-tabs { position: sticky; top: var(--app-bar-h); z-index: 5; }
+  html body.ff.app-page .app-side .step-panel { padding: 24px; gap: 20px; }
+  html body.ff.app-page .app-canvas { order: 0; position: sticky; top: calc(var(--app-bar-h) + 12px); align-self: start; z-index: 1; }
+  html body.ff.app-page .app-canvas .preview {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: calc(100vh - var(--app-bar-h) - 24px);
+    /* Safari on iPhone and iPad: the visible height, so the total bar never hides under the toolbar */
+    height: calc(100dvh - var(--app-bar-h) - 24px);
+    padding: 12px;
+    box-shadow: none;
+  }
+  html body.ff.app-page .app-canvas .view:not([hidden]) { display: grid; grid-template-rows: minmax(0, 1fr) auto; flex: 1 1 auto; min-height: 0; }
+  html body.ff.app-page .app-canvas .stage { aspect-ratio: auto; height: 100%; min-height: 0; }
+  html body.ff.app-page .app-canvas #plan-view { height: 100%; min-height: 0; max-height: none; }
+  html body.ff.app-page #plan-caption, html body.ff.app-page .view-foot .hint { display: block; }
+  /* Total on the first line; Start over and Get a quote on the second */
+  html body.ff.app-page .totals { flex-wrap: wrap; gap: 6px 16px; padding: 12px 16px; }
+  html body.ff.app-page .total-big { font-size: 1.75rem; }
+  html body.ff.app-page .totals-actions { width: 100%; margin-left: 0; justify-content: space-between; }
+  html body.ff.app-page .totals-actions .btn { min-height: 44px; padding: 0 20px; }
+}
+@media (min-width: 1200px) {
+  /* Wide screens: everything on one line */
+  html body.ff.app-page .totals { flex-wrap: nowrap; }
+  html body.ff.app-page .totals-actions { width: auto; margin-left: auto; gap: 16px; }
+}
+@media (min-width: 1025px) {
+  /* Settings get about a third of the width, never under 420px or over 560px */
+  html body.ff.app-page .app { grid-template-columns: minmax(420px, min(36%, 560px)) minmax(0, 1fr); gap: 20px; }
+  html body.ff.app-page .app-side .step-panel { padding: 28px; }
+  html body.ff.app-page .app-side .panel-title { font-size: 1.375rem; }
+  html body.ff.app-page .total-big { font-size: 2rem; }
+}
+
+/* ---------- Phones held upright (under 700px), and any screen under 560px ----------
+   Laid out like a video app: no site menu bar; the 3D view runs edge to edge at 16:9
+   and stays at the top with its controls on it; the step tabs stay right under it;
+   the settings scroll; the total and "Get a quote" stay at the bottom. */
+@media (max-width: 559px), (max-width: 699px) and (min-height: 501px) {
+  html body.ff.app-page { --app-bar-h: 0px; }
+  html body.ff.app-page .topbar--page { display: none; }
+  html body.ff.app-page .lp-title { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  html body.ff.app-page .app { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; margin: 0; padding: 0 0 92px; border: 0; border-radius: 0; background: #FFFFFF; box-shadow: none; }
+
+  /* The pinned view */
+  html body.ff.app-page .app-canvas { --dr-stage-h: max(200px, 56.25vw); position: sticky; top: 0; z-index: 30; order: -1; background: #FFFFFF; }
+  html body.ff.app-page .app-canvas.is-big { --dr-stage-h: min(100vw, 62vh); }
+  html body.ff.app-page .app-canvas .preview { position: relative; top: auto; display: flex; flex-direction: column; gap: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: #FFFFFF; box-shadow: 0 10px 20px -18px rgba(20, 30, 50, .6); }
+  html body.ff.app-page .app-canvas .view { order: 1; gap: 0; }
+  html body.ff.app-page .app-canvas .stage,
+  html body.ff.app-page .app-canvas #plan-view { height: var(--dr-stage-h); min-height: 0; max-height: none; margin: 0; border: 0; border-radius: 0; transition: height .24s cubic-bezier(.23, 1, .32, 1); }
+  /* The floor plan is drawn between the controls at the top and bottom */
+  html body.ff.app-page .app-canvas #plan-view { display: block; box-sizing: border-box; padding: 52px 10px 56px; }
+  html body.ff.app-page .app-canvas .view-foot, html body.ff.app-page #plan-caption { display: none; }
+  html body.ff.app-page .app-canvas .preview .plan-alert { order: 2; margin: 8px 12px; }
+  /* The warning stays short in the pinned area: its title and about two lines, the rest scrolls inside it */
+  html body.ff.app-page .app-canvas .preview .plan-alert-body { max-height: 4.4em; overflow-y: auto; overscroll-behavior: contain; }
+
+  /* Controls on the view: back and title, status and size at the top; view and goods at the bottom */
+  html body.ff.app-page .preview-head {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    height: var(--dr-stage-h);
+    padding: 6px 10px 10px 4px;
+    pointer-events: none;
+    transition: height .24s cubic-bezier(.23, 1, .32, 1);
+  }
+  html body.ff.app-page .preview-head::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    height: 76px;
+    background: linear-gradient(rgba(10, 22, 44, .6), rgba(10, 22, 44, 0));
+    pointer-events: none;
+  }
+  html body.ff.app-page .preview-head .pv-top,
+  html body.ff.app-page .preview-head .view-switch,
+  html body.ff.app-page .preview-head .issue-pill,
+  html body.ff.app-page .preview-head .goods-chip,
+  html body.ff.app-page .preview-head .view-size { pointer-events: auto; }
+  html body.ff.app-page .pv-top { grid-row: 1; grid-column: 1; display: flex; align-items: center; min-width: 0; color: #FFFFFF; }
+  html body.ff.app-page .pv-back { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #FFFFFF; }
+  html body.ff.app-page .pv-back:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -4px; }
+  html body.ff.app-page .pv-title { overflow: hidden; font-family: var(--label, 'Lexend Exa', sans-serif); font-size: 13px; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 8px rgba(10, 22, 44, .5); }
+  html body.ff.app-page .preview-head .issue-pill { grid-row: 1; grid-column: 2; order: 0; flex: none; min-height: 36px; padding: 0 10px; font-size: 12px; }
+  html body.ff.app-page .preview-head .view-size {
+    grid-row: 1;
+    grid-column: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(255, 255, 255, .94);
+    color: var(--text);
+    cursor: pointer;
+  }
+  html body.ff.app-page .preview-head .view-size[aria-pressed=true] { background: #EAF0F8; color: var(--action); }
+  html body.ff.app-page .preview-head .view-switch { grid-row: 3; grid-column: 1; justify-self: start; box-shadow: inset 0 0 0 1px var(--line), 0 6px 16px -8px rgba(10, 22, 44, .45); }
+  html body.ff.app-page .view-switch [role=tab] { min-height: 38px; padding: 0 12px; font-size: 11px; }
+  html body.ff.app-page .preview-head .goods-chip { grid-row: 3; grid-column: 2 / span 2; justify-self: end; min-height: 38px; margin: 0; border-color: transparent; box-shadow: 0 6px 16px -8px rgba(10, 22, 44, .45); }
+  html body.ff.app-page .preview-head .view-switch { margin-left: 6px; }
+
+  /* The steps scroll under the pinned view; their tabs stay right under it */
+  html body.ff.app-page .app-side { position: static; max-height: none; overflow: visible; gap: 0; padding: 0; }
+  html body.ff.app-page .step-tabs { position: sticky; top: var(--dr-canvas-h, 56.25vw); z-index: 20; margin-top: 0; }
+  html body.ff.app-page .app-side .step-panel { padding: 22px 16px 24px; border: 0; border-radius: 0; box-shadow: none; }
+
+  /* While something is picked, its tools take the place of the total bar at the bottom */
+  html body.ff.app-page .context-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 41;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    box-shadow: 0 -10px 24px -18px rgba(20, 30, 50, .45);
+  }
+  html body.ff.app-page .context-bar, html body.ff.app-page .ctx:not([hidden]) { flex-wrap: nowrap; }
+  html body.ff.app-page .preview.has-selection .totals { display: none; }
+  /* Total and "Get a quote" stay at the bottom of the screen */
+  html body.ff.app-page .totals {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+    background: #FFFFFF;
+    box-shadow: 0 -10px 24px -18px rgba(20, 30, 50, .45);
+  }
+  html body.ff.app-page .total-big { font-size: 1.375rem; }
+  html body.ff.app-page .totals-actions { width: auto; margin-left: auto; }
+  html body.ff.app-page .totals-actions .btn { min-height: 44px; padding: 0 18px; }
+  /* Steps 1 and 2 move on with Next; the total and "Get a quote" bar comes in on step 3 */
+  html body.ff.app-page.has-steps:not([data-step="3"]) .totals { display: none; }
+  html body.ff.app-page.has-steps:not([data-step="3"]) .app { padding-bottom: 24px; }
+  html body.ff.app-page.has-steps[data-step="3"] .totals { animation: pl-dr-bar-in .26s cubic-bezier(.23, 1, .32, 1) both; }
+}
+@keyframes pl-dr-bar-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (max-width: 360px) {
+  /* The narrowest phones: the picked rack's tools sit a little closer so all fit on one row */
+  html body.ff.app-page .context-bar { padding-left: 8px; padding-right: 8px; }
+  html body.ff.app-page .ctx:not([hidden]) { gap: 2px; }
+  html body.ff.app-page .context-bar .tool--icon { width: 36px; }
+  html body.ff.app-page .context-bar .angle-field { padding: 0 8px 0 4px; }
+  html body.ff.app-page .context-bar .angle-field input { width: 32px; }
+  html body.ff.app-page .context-bar .ctx-done { padding: 0 12px; }
+  html body.ff.app-page .goods-chip { padding: 0 9px; }
+  html body.ff.app-page .goods-chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html body.ff.app-page .view-switch [role=tab] { padding: 0 10px; }
+  html body.ff.app-page .step-tab { gap: 6px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.ff.app-page .step-tab, html body.ff.app-page .app-canvas .stage, html body.ff.app-page .app-canvas #plan-view { transition: none; }
+  html body.ff.app-page .stage:empty, html body.ff.app-page #plan-view:empty { animation: none; }
+  html body.ff.app-page .totals { animation: none !important; }
+}
+
+/* ---------- Touch: every control at least 40px tall ---------- */
+/* Drag bars: a slim track filled in blue up to the handle, and an upright handle that
+   leans with the speed you drag it, then settles upright (planner-steps.js sets
+   --dr-tilt and --fill) */
+html body.ff.app-page input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 40px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  --fill: 50%;
+}
+html body.ff.app-page input[type=range]:focus-visible { outline: none; }
+html body.ff.app-page input[type=range]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--action) var(--fill), #D5DAE1 var(--fill));
+}
+html body.ff.app-page input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #D5DAE1; }
+html body.ff.app-page input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--action); }
+html body.ff.app-page input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 28px;
+  margin-top: -12px;
+  border: 3px solid #FFFFFF;
+  border-radius: 8px;
+  background: var(--action);
+  box-shadow: 0 1px 4px rgba(10, 22, 44, .35);
+  transform: rotate(var(--dr-tilt, 0deg));
+  transition: box-shadow .2s ease;
+}
+html body.ff.app-page input[type=range]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 28px;
+  border: 3px solid #FFFFFF;
+  border-radius: 8px;
+  background: var(--action);
+  box-shadow: 0 1px 4px rgba(10, 22, 44, .35);
+  transform: rotate(var(--dr-tilt, 0deg));
+  transition: box-shadow .2s ease;
+}
+html body.ff.app-page input[type=range].is-grabbed::-webkit-slider-thumb,
+html body.ff.app-page input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(21, 84, 160, .2), 0 1px 4px rgba(10, 22, 44, .35); }
+html body.ff.app-page input[type=range].is-grabbed::-moz-range-thumb,
+html body.ff.app-page input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 6px rgba(21, 84, 160, .2), 0 1px 4px rgba(10, 22, 44, .35); }
+html body.ff.app-page .more summary { padding: 10px 0; }
+
+/* ---------- Short screens: drop the title row so the planner starts at once ---------- */
+@media (max-height: 500px), (max-width: 559px) and (max-height: 700px), (max-width: 699px) and (min-height: 501px) and (max-height: 700px) {
+  html body.ff.app-page .lp-title { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+}
+
+/* ---------- Phones on their side (short screens): give the floor plan the height ---------- */
+@media (max-height: 500px) {
+  html body.ff.app-page #plan-caption, html body.ff.app-page .view-foot .hint { display: none; }
+  html body.ff.app-page .app-canvas .preview { gap: 8px; padding: 8px; }
+  html body.ff.app-page .goods-chip { padding: 0 9px; }
+  html body.ff.app-page .goods-chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html body.ff.app-page .totals { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
+  html body.ff.app-page .totals > p:nth-of-type(2), html body.ff.app-page .totals-actions .link-btn { display: none; }
+  html body.ff.app-page .totals-actions { width: auto; margin-left: auto; }
+  html body.ff.app-page .totals-actions .btn { min-height: 40px; padding: 0 14px; white-space: nowrap; }
+  html body.ff.app-page .total-big { font-size: 1.25rem; }
+  html body.ff.app-page .step-tab { gap: 6px; padding: 0 4px; font-size: 11px; min-height: 48px; }
+  html body.ff.app-page .step-tab__n { width: 20px; height: 20px; font-size: 11px; }
+  html body.ff.app-page .app-side .step-panel { padding: 18px 16px; }
+}
+
+/* ---------- Leaving without sending: a small dialog in the middle of the screen ---------- */
+html body.ff.app-page .leave-dialog {
+  position: fixed;
+  width: min(92vw, 420px);
+  max-width: none;
+  margin: auto;
+  padding: 28px 24px 24px;
+  border: 0;
+  border-radius: 0;
+  background: #FFFFFF;
+  color: var(--text);
+  box-shadow: 0 30px 80px -30px rgba(10, 22, 44, .6);
+}
+html body.ff.app-page .leave-dialog::backdrop { background: rgba(10, 22, 44, .45); }
+html body.ff.app-page .leave-title {
+  margin: 0 36px 10px 0;
+  font-family: var(--label, 'Lexend Exa', sans-serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--ink, #111111);
+}
+html body.ff.app-page .leave-text { margin: 0 0 22px; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+html body.ff.app-page .leave-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+html body.ff.app-page .leave-actions .btn { min-height: 48px; padding: 0 22px; }
+html body.ff.app-page .leave-actions .link-btn { min-height: 44px; }
+html body.ff.app-page .leave-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+html body.ff.app-page .leave-close:focus-visible { outline: 2px solid var(--action); outline-offset: -4px; }
