@@ -43,6 +43,26 @@ const CONTACT_EMAIL = 'sales@designracking.com';   // where planner quotes go
     burger.setAttribute('aria-expanded', 'true');
     document.documentElement.style.overflow = 'hidden';
     $('button[data-menu-close]', menu).focus();
+    if (!menu.animate) return;
+    if (reduceMotion.matches) {
+      menu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease' });
+      return;
+    }
+    /* Origin aware: the menu grows out of the button that opened it */
+    const circle = menuCircle();
+    menu.animate(
+      [{ clipPath: `circle(0px at ${circle.at})` }, { clipPath: `circle(${circle.r}px at ${circle.at})` }],
+      { duration: 420, easing: 'cubic-bezier(.23, 1, .32, 1)' }
+    );
+  }
+
+  /* A circle centred on the menu button, big enough to cover the whole screen */
+  function menuCircle() {
+    const box = burger.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const r = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)));
+    return { at: `${Math.round(x)}px ${Math.round(y)}px`, r };
   }
 
   /* keepFocus: true when the item takes the person somewhere else */
@@ -55,11 +75,12 @@ const CONTACT_EMAIL = 'sales@designracking.com';   // where planner quotes go
       menu.hidden = true;
       return;
     }
-    /* Leave the way it came in: up and out, a little faster */
+    /* Leave the way it came in: back into the menu button, a little faster */
     menu.style.pointerEvents = 'none';
+    const circle = menuCircle();
     closing = menu.animate(
-      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }],
-      { duration: 180, easing: 'cubic-bezier(.23, 1, .32, 1)' }
+      [{ clipPath: `circle(${circle.r}px at ${circle.at})` }, { clipPath: `circle(0px at ${circle.at})` }],
+      { duration: 300, easing: 'cubic-bezier(.23, 1, .32, 1)' }
     );
     closing.onfinish = () => {
       menu.hidden = true;
@@ -101,6 +122,52 @@ const CONTACT_EMAIL = 'sales@designracking.com';   // where planner quotes go
 })();
 
 
+/* Motion shared by both pages ---------------------------------------------------
+   glide(from, to, pseudo): when a new tab is chosen, its highlight (drawn by CSS on
+   the chosen tab, so it always ends exactly in place) glides over from the one
+   chosen before. Only the move is animated.
+   skeleton(selector): photos show a soft moving placeholder while they load, then
+   fade in over it. */
+const DR_MOTION = (() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const canGlide = typeof Element.prototype.animate === 'function' &&
+    typeof KeyframeEffect !== 'undefined' && 'pseudoElement' in KeyframeEffect.prototype;
+  /* The stylesheet turns off the grow-in underline where the glide takes over */
+  if (canGlide) document.documentElement.classList.add('can-glide');
+
+  function glide(from, to, pseudo) {
+    if (!canGlide || reduce.matches || !from || !to || from === to) return;
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    if (!a.width || !b.width) return;
+    to.animate(
+      [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scaleX(${a.width / b.width})` }, { transform: 'none' }],
+      { duration: 280, easing: 'cubic-bezier(.77, 0, .175, 1)', pseudoElement: pseudo }
+    );
+  }
+
+  function reveal(el) {
+    if (reduce.matches || typeof el.animate !== 'function') return;
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+  }
+
+  function skeleton(selector) {
+    document.querySelectorAll(selector).forEach((img) => {
+      if (img.complete && img.naturalWidth) return; /* already here: nothing to hand over */
+      img.classList.add('is-waiting');
+      const done = () => {
+        img.classList.remove('is-waiting');
+        if (img.naturalWidth) reveal(img);
+      };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    });
+  }
+
+  return { glide, skeleton, reveal, reduce };
+})();
+
+
 /* ##########################################################################
    PART B  LANDING PAGE (index.html)
    ########################################################################## */
@@ -118,51 +185,14 @@ if (document.body.classList.contains('home')) {
       link.href = PLANNER + link.getAttribute('href').slice('planner.html'.length);
     });
 
-    /* Action bar on phones: shows after the hero, hides near the footer --------- */
-    const dock = $('[data-dock]');
-    function onScroll() {
-      const y = window.scrollY;
-      const nearEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 760;
-      dock.classList.toggle('is-on', y > 560 && !nearEnd);
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    /* Sliding underline ----------------------------------------------------------
-       One line per group of choices. It sits under the chosen one and slides to
-       the next choice. Its size and place come from the chosen button. */
-    function slideLine(group, getChosen) {
-      const line = $('.slide-line', group);
-      if (!line) return () => {};
-      function place(animate) {
-        const chosen = getChosen();
-        const box = group.getBoundingClientRect();
-        const rect = chosen && chosen.getBoundingClientRect();
-        if (!rect || !rect.width || !box.width) return;
-        const x = rect.left - box.left + group.scrollLeft - group.clientLeft;
-        const y = rect.bottom - box.top + group.scrollTop - group.clientTop - 2;
-        if (!animate) line.style.transition = 'none';
-        line.style.transform = `translate(${x}px, ${y}px) scaleX(${rect.width})`;
-        if (!animate) {
-          line.getBoundingClientRect(); /* apply the jump before turning sliding back on */
-          line.style.transition = '';
-        }
-      }
-      group.classList.add('has-line');
-      place(false);
-      if ('ResizeObserver' in window) new ResizeObserver(() => place(false)).observe(group);
-      window.addEventListener('resize', () => place(false));
-      if (document.fonts) document.fonts.ready.then(() => place(false));
-      return place;
-    }
-
     /* Rack type tabs ------------------------------------------------------------ */
     const tablist = $('[data-tabs]');
     const tabs = $$('[role="tab"]', tablist);
-    const placeTabLine = slideLine(tablist, () => $('[aria-selected="true"]', tablist));
 
-    function selectTab(tab) {
+    /* byKey: chosen with the arrow keys, which moves straight there with no glide */
+    function selectTab(tab, byKey) {
       if (tab.getAttribute('aria-selected') === 'true') return;
+      const before = $('[aria-selected="true"]', tablist);
       let shown = null;
       tabs.forEach((other) => {
         const selected = other === tab;
@@ -172,7 +202,7 @@ if (document.body.classList.contains('home')) {
         panel.hidden = !selected;
         if (selected) shown = panel;
       });
-      placeTabLine(true);
+      if (!byKey) DR_MOTION.glide(before, tab, '::after');
       /* On phones the tabs scroll sideways: bring the chosen one into view */
       if (tablist.scrollWidth > tablist.clientWidth) {
         tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: canAnimate() ? 'smooth' : 'auto' });
@@ -199,7 +229,7 @@ if (document.body.classList.contains('home')) {
       event.preventDefault();
       const next = tabs[(index + moves[event.key] + tabs.length) % tabs.length];
       next.focus();
-      selectTab(next);
+      selectTab(next, true);
     });
 
     /* Load per level ------------------------------------------------------------- */
@@ -213,7 +243,6 @@ if (document.body.classList.contains('home')) {
     const field = (name) => $(`[data-field="${name}"]`, section);
     const wrap = (i) => (i + loads.length) % loads.length;
     const loadTabs = $('.load-tabs', section);
-    const placeLoadLine = slideLine(loadTabs, () => $('[aria-pressed="true"]', loadTabs));
     let current = 3;
 
     /* direction: 1 = moved to a heavier load, -1 = lighter, 0 = no slide */
@@ -238,10 +267,11 @@ if (document.body.classList.contains('home')) {
       const sides = $$('.carousel__side', section);
       sides[0].setAttribute('aria-label', 'Show ' + before.kg);
       sides[1].setAttribute('aria-label', 'Show ' + after.kg);
+      const pressedBefore = $('[aria-pressed="true"]', loadTabs);
       $$('[data-load]', section).forEach((button) => {
         button.setAttribute('aria-pressed', String(Number(button.dataset.load) === current));
       });
-      placeLoadLine(true);
+      if (direction) DR_MOTION.glide(pressedBefore, $('[aria-pressed="true"]', loadTabs), '::after');
       /* The card's words slide in from the side you moved toward */
       if (direction && canAnimate()) {
         ['name', 'kg', 'text'].map(field).concat($('.load-card__meta', section)).forEach((el, i) => {
@@ -265,35 +295,141 @@ if (document.body.classList.contains('home')) {
     });
     showLoad(current, 0);
 
-    /* FAQ: answers open and close smoothly ---------------------------------------
-       Without the script, or with reduced motion, they open and close at once. */
-    $$('.faq__item').forEach((item) => {
-      const question = $('.faq__q', item);
-      let running = null;
-      question.addEventListener('click', (event) => {
-        if (!canAnimate()) return;
+    /* Projects carousel ------------------------------------------------------------
+       The project nearest the middle is "current": large and captioned. The arrows
+       and the arrow keys move one project; swiping and scrolling work as usual. */
+    const track = $('[data-projects]');
+    if (track) {
+      const slides = $$('.project', track);
+      const prevBtn = $('[data-project-step="-1"]');
+      const nextBtn = $('[data-project-step="1"]');
+      let current = -1;
+      const centreOf = (slide) => slide.offsetLeft + slide.offsetWidth / 2;
+      function mark() {
+        const middle = track.scrollLeft + track.clientWidth / 2;
+        let best = 0;
+        slides.forEach((slide, i) => {
+          if (Math.abs(centreOf(slide) - middle) < Math.abs(centreOf(slides[best]) - middle)) best = i;
+        });
+        if (best === current) return;
+        current = best;
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('is-current', i === best);
+          slide.classList.toggle('is-before', i < best);
+          slide.classList.toggle('is-after', i > best);
+          slide.setAttribute('aria-hidden', String(i !== best));
+        });
+        if (prevBtn) prevBtn.disabled = best === 0;
+        if (nextBtn) nextBtn.disabled = best === slides.length - 1;
+      }
+      /* While an arrow-driven scroll is still moving, count further presses from where it is heading */
+      let heading = -1;
+      let headingUntil = 0;
+      const from = () => (Date.now() < headingUntil ? heading : current);
+      function go(i, smooth) {
+        heading = Math.max(0, Math.min(slides.length - 1, i));
+        headingUntil = Date.now() + (smooth ? 700 : 0);
+        const slide = slides[heading];
+        track.scrollTo({ left: centreOf(slide) - track.clientWidth / 2, behavior: smooth && canAnimate() ? 'smooth' : 'auto' });
+      }
+      let ticking = false;
+      track.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { ticking = false; mark(); });
+      }, { passive: true });
+      [prevBtn, nextBtn].forEach((btn) => btn && btn.addEventListener('click', () => go(from() + Number(btn.dataset.projectStep), true)));
+      track.addEventListener('keydown', (event) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (!step) return;
         event.preventDefault();
-        const from = item.getBoundingClientRect().height; /* where it is now, even mid-animation */
-        if (running) running.cancel();
-        const opening = !item.open || item.classList.contains('is-closing');
-        item.classList.remove('is-closing');
-        item.open = true;
-        const openHeight = item.offsetHeight;
-        const closedHeight = question.offsetHeight + (item.offsetHeight - item.clientHeight);
-        if (!opening) item.classList.add('is-closing');
-        item.style.overflow = 'hidden';
-        running = item.animate(
-          [{ height: from + 'px' }, { height: (opening ? openHeight : closedHeight) + 'px' }],
-          { duration: opening ? 260 : 200, easing: EASE_OUT }
-        );
-        running.onfinish = () => {
-          if (!opening) item.open = false;
-          item.classList.remove('is-closing');
-          item.style.overflow = '';
-          running = null;
+        go(from() + step, true);
+      });
+      /* Velocity tilt: while the projects move, they lean into the direction of
+         travel, more for a faster swipe, then settle back when they stop */
+      if (canAnimate()) {
+        const MAX_TILT = 8;
+        let lastX = track.scrollLeft;
+        let lastT = performance.now();
+        let tilt = 0;
+        let push = 0;
+        let raf = 0;
+        const lean = () => {
+          slides.forEach((slide) => {
+            slide.style.transform = tilt ? `perspective(1000px) rotateY(${tilt.toFixed(2)}deg)` : '';
+          });
         };
+        const settle = () => {
+          push *= 0.85;
+          tilt += (push - tilt) * 0.2;
+          if (Math.abs(tilt) < 0.05 && Math.abs(push) < 0.05) {
+            tilt = 0;
+            lean();
+            raf = 0;
+            return;
+          }
+          lean();
+          raf = requestAnimationFrame(settle);
+        };
+        track.addEventListener('scroll', () => {
+          const now = performance.now();
+          const speed = (track.scrollLeft - lastX) / Math.max(16, now - lastT); /* px per ms */
+          lastX = track.scrollLeft;
+          lastT = now;
+          push = Math.max(-MAX_TILT, Math.min(MAX_TILT, -speed * 7));
+          if (!raf) raf = requestAnimationFrame(settle);
+        }, { passive: true });
+      }
+
+      /* A tap on a side project brings it to the middle */
+      slides.forEach((slide, i) => slide.addEventListener('click', () => { if (i !== current) go(i, true); }));
+      /* Start on the middle project, so both sides have a neighbour */
+      const start = Math.floor((slides.length - 1) / 2);
+      go(start, false);
+      mark();
+      window.addEventListener('resize', () => { const keep = current; current = -1; go(keep, false); mark(); });
+    }
+
+    /* FAQ: one answer open at a time. Answers open and close smoothly;
+       without the script, or with reduced motion, they open and close at once. */
+    const faqItems = $$('.faq__item');
+    const faqRuns = new Map();
+    function setFaq(item, open) {
+      const question = $('.faq__q', item);
+      const isOpen = item.open && !item.classList.contains('is-closing');
+      if (open === isOpen) return;
+      if (!canAnimate()) { item.open = open; return; }
+      const from = item.getBoundingClientRect().height;
+      if (faqRuns.get(item)) faqRuns.get(item).cancel();
+      item.classList.remove('is-closing');
+      item.open = true;
+      const openHeight = item.offsetHeight;
+      const closedHeight = question.offsetHeight + (item.offsetHeight - item.clientHeight);
+      if (!open) item.classList.add('is-closing');
+      item.style.overflow = 'hidden';
+      const run = item.animate(
+        [{ height: from + 'px' }, { height: (open ? openHeight : closedHeight) + 'px' }],
+        { duration: open ? 260 : 200, easing: EASE_OUT }
+      );
+      faqRuns.set(item, run);
+      run.onfinish = () => {
+        if (!open) item.open = false;
+        item.classList.remove('is-closing');
+        item.style.overflow = '';
+        faqRuns.delete(item);
+      };
+    }
+    faqItems.forEach((item) => {
+      $('.faq__q', item).addEventListener('click', (event) => {
+        event.preventDefault();
+        const opening = !item.open || item.classList.contains('is-closing');
+        if (opening) faqItems.forEach((other) => { if (other !== item) setFaq(other, false); });
+        setFaq(item, opening);
       });
     });
+
+    /* Photos: a soft placeholder while each one loads, then it fades in */
+    DR_MOTION.skeleton('.rack-card__img, .project__img, .photo-card__img, .closeup');
   })();
 }
 
@@ -867,6 +1003,7 @@ if (document.body.classList.contains('app-page')) (function () {
     addRack({ bays, bay, depth, height, levels, load, colour, panel, angle, customFrame, customBeam });
   });
   $('rack-delete').addEventListener('click', deleteSelected);
+    if ($('ctx-done')) $('ctx-done').addEventListener('click', () => { state.ctx = null; update(); });
 
   $('corner-round').addEventListener('click', () => {
     const i = state.selCorner; if (i === null) return;
@@ -1124,7 +1261,7 @@ if (document.body.classList.contains('app-page')) (function () {
       selectRack(r.id);
       d = { type: 'rack', r, dx: p.x - r.cx, dy: p.y - r.cy };
     }
-    if (!d) return;
+    if (!d) { if (state.ctx) { state.ctx = null; update(); } return; }
     drag = d;
     plan.setPointerCapture(event.pointerId);
     event.preventDefault();
@@ -1562,7 +1699,7 @@ if (document.body.classList.contains('app-page')) (function () {
     }
     const pill = $('issue-pill');
     const hard = check.messages.length;
-    pill.textContent = hard ? `${hard} to check` : 'All clear';
+    pill.textContent = hard ? `${hard} to check` : '';
     pill.classList.toggle('is-bad', hard > 0);
     pill.disabled = !hard;
     const newlyBlocked = [...check.blockedDoors].filter(id => !state.lastBlocked.has(id));
@@ -1620,7 +1757,8 @@ if (document.body.classList.contains('app-page')) (function () {
   }
 
   /* ---------- Layout image for the quote email: 3D view on top, floor plan below ---------- */
-  const LAYOUT_FILE = 'design-racking-layout.png';
+  const LAYOUT_TYPE = (() => { try { return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0 ? 'image/webp' : 'image/png'; } catch (e) { return 'image/png'; } })();
+  const LAYOUT_FILE = LAYOUT_TYPE === 'image/webp' ? 'design-racking-layout.webp' : 'design-racking-layout.png';
   function snapPlan(w) {
     const svg = $('plan-view');
     if (!svg || !svg.viewBox || !svg.viewBox.baseVal || !svg.viewBox.baseVal.width) return Promise.resolve(null);
@@ -1695,7 +1833,7 @@ if (document.body.classList.contains('app-page')) (function () {
     x.fillText('Prices and lead times are confirmed in your written quote.', pad, y);
     return c;
   }
-  function canvasBlob(c) { return new Promise(res => c.toBlob(res, 'image/png')); }
+  function canvasBlob(c) { return new Promise(res => c.toBlob(res, LAYOUT_TYPE, 0.92)); }
   let layoutShotUrl = '';
   async function refreshLayoutShot() {
     const img = document.getElementById('layout-shot');
@@ -1726,7 +1864,7 @@ if (document.body.classList.contains('app-page')) (function () {
   async function saveLayoutImage(allowShare) {
     const blob = await refreshLayoutShot();
     if (!blob) { toast('The layout image could not be made on this device.'); return false; }
-    const file = new File([blob], LAYOUT_FILE, { type: 'image/png' });
+    const file = new File([blob], LAYOUT_FILE, { type: LAYOUT_TYPE });
     if (allowShare && navigator.canShare && navigator.canShare({ files: [file] }) && window.matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ files: [file], title: 'Rack layout' }); return true; } catch (e) { if (e && e.name === 'AbortError') return true; }
     }
@@ -1735,17 +1873,9 @@ if (document.body.classList.contains('app-page')) (function () {
   const saveLayoutBtn = document.getElementById('save-layout');
   if (saveLayoutBtn) saveLayoutBtn.addEventListener('click', async () => { if (await saveLayoutImage(true)) toast(`Saved ${LAYOUT_FILE}. Attach the image to your email.`); });
 
-  /* ---------- Toast ---------- */
-  let toastTimer = null;
-  function toast(message) {
-    const el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = message;
-    el.hidden = false;
-    el.classList.remove('is-out');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.classList.add('is-out'); setTimeout(() => { el.hidden = true; }, 300); }, 3200);
-  }
+  /* ---------- Messages ----------
+     No pop-up messages on this site: the planner's notes are dropped. */
+  function toast() {}
 
   /* ---------- Step 4 summary ---------- */
   function renderSummary(rm, totalBays, totalLoad, check) {
@@ -2280,7 +2410,7 @@ if (document.body.classList.contains('app-page')) (function () {
       });
       qf.addEventListener('submit', e => {
         e.preventDefault();
-        const text = collect(); if (!text) return;
+        const text = collect(); if (!text) return; document.dispatchEvent(new CustomEvent('dr:quote-sent'));
         const openMail = () => { window.location.href = `mailto:${SITE_EMAIL}?subject=${encodeURIComponent('Racking quote request')}&body=${encodeURIComponent(text)}`; };
         const saving = typeof saveLayoutImage === 'function' ? saveLayoutImage(false) : Promise.resolve(false);
         saving.then(saved => {
@@ -2580,5 +2710,296 @@ if (document.body.classList.contains('app-page')) (function () {
     new MutationObserver(() => place(true)).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
     if ('ResizeObserver' in window) new ResizeObserver(() => place(false)).observe(group);
     if (document.fonts) document.fonts.ready.then(() => place(false));
+  })();
+
+  /* Planner steps: Room, Racks and Arrange as tabs, one step on screen at a time,
+     with Back and Next at the foot of each step. On phones, the expand button switches
+     the pinned preview between a slim strip and a large view. */
+  (() => {
+    const tabs = [...document.querySelectorAll('[data-step-tab]')];
+    const panels = [...document.querySelectorAll('.app-side .step-panel')];
+    if (!tabs.length || !panels.length) return;
+    document.body.classList.add('has-steps');
+    /* Same test as the phone layout in the stylesheet */
+    const phone = window.matchMedia('(max-width: 559px), (max-width: 699px) and (min-height: 501px)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* byKey: chosen with the arrow keys, which moves straight there with no glide */
+    function go(n, scroll, byKey) {
+      const before = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
+      tabs.forEach((tab) => {
+        const on = tab.dataset.stepTab === String(n);
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((panel) => panel.classList.toggle('is-current', panel.dataset.panel === String(n)));
+      if (!byKey) DR_MOTION.glide(before, tabs.find((tab) => tab.dataset.stepTab === String(n)), '::after');
+      /* The stylesheet uses this: on phones the total and "Get a quote" bar only shows on the last step */
+      document.body.dataset.step = String(n);
+      /* Arranging is done on the floor plan */
+      if (n === 3) {
+        const plan = document.getElementById('tab-plan');
+        if (plan && plan.getAttribute('aria-selected') !== 'true') plan.click();
+      }
+      if (scroll) {
+        const nav = document.querySelector('.step-tabs');
+        let top;
+        if (phone.matches) {
+          /* The view and the tabs stay pinned: bring the start of the step just under them */
+          const canvas = document.querySelector('.app-canvas');
+          const panel = panels.find((p) => p.classList.contains('is-current'));
+          const pinned = (canvas ? canvas.getBoundingClientRect().height : 0) + nav.getBoundingClientRect().height;
+          top = panel.getBoundingClientRect().top + window.scrollY - pinned;
+        } else {
+          const bar = document.querySelector('[data-topbar]');
+          const offset = bar ? bar.getBoundingClientRect().height : 0;
+          top = nav.getBoundingClientRect().top + window.scrollY - offset - 8;
+        }
+        if (Math.abs(window.scrollY - top) > 4 && window.scrollY > top) {
+          window.scrollTo({ top, behavior: reduce.matches ? 'auto' : 'smooth' });
+        }
+      }
+    }
+
+    tabs.forEach((tab) => tab.addEventListener('click', () => go(Number(tab.dataset.stepTab), true)));
+    tabs[0].parentElement.addEventListener('keydown', (event) => {
+      const index = tabs.indexOf(document.activeElement);
+      if (index < 0) return;
+      const moves = { ArrowRight: 1, ArrowLeft: -1, Home: -index, End: tabs.length - 1 - index };
+      if (!(event.key in moves)) return;
+      event.preventDefault();
+      const next = tabs[(index + moves[event.key] + tabs.length) % tabs.length];
+      next.focus();
+      go(Number(next.dataset.stepTab), false, true);
+    });
+    document.querySelectorAll('[data-step-go]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const n = Number(button.dataset.stepGo);
+        go(n, true);
+        const tab = tabs[n - 1];
+        if (tab) tab.focus({ preventScroll: true });
+      });
+    });
+    go(1, false);
+
+    /* Phones: slim or large preview */
+    const size = document.querySelector('[data-view-size]');
+    const canvas = document.querySelector('.app-canvas');
+    if (size && canvas) {
+      size.addEventListener('click', () => {
+        const big = !canvas.classList.contains('is-big');
+        canvas.classList.toggle('is-big', big);
+        size.setAttribute('aria-pressed', String(big));
+        const label = big ? 'Smaller view' : 'Bigger view';
+        size.setAttribute('aria-label', label);
+        size.title = label;
+      });
+    }
+
+    /* Problems show in one place: the message sits under the preview controls, and the
+       small status pill only shows once the message is closed */
+    const alertBox = document.getElementById('plan-alert');
+    const preview = document.querySelector('.preview');
+    const head = document.querySelector('.preview-head');
+    if (alertBox && preview && head) {
+      head.after(alertBox);
+      const syncAlert = () => preview.classList.toggle('has-alert', !alertBox.hidden);
+      new MutationObserver(syncAlert).observe(alertBox, { attributes: true, attributeFilter: ['hidden'] });
+      syncAlert();
+    }
+
+    /* Goods only show in 3D: mark the preview while the floor plan is on screen */
+    const tab3d = document.getElementById('tab-3d');
+    if (tab3d && preview) {
+      const syncView = () => preview.classList.toggle('is-plan', tab3d.getAttribute('aria-selected') !== 'true');
+      new MutationObserver(syncView).observe(tab3d, { attributes: true, attributeFilter: ['aria-selected'] });
+      syncView();
+    }
+
+    /* Selection tools: hidden while nothing is picked (for browsers without :has) */
+    const ctxBar = document.getElementById('context-bar');
+    const ctxNone = document.getElementById('ctx-none');
+    if (ctxBar && ctxNone) {
+      const syncCtx = () => {
+        ctxBar.classList.toggle('is-empty', !ctxNone.hidden);
+        /* Phones: while something is picked, its tools take the place of the total bar */
+        if (preview) preview.classList.toggle('has-selection', ctxNone.hidden);
+      };
+      new MutationObserver(syncCtx).observe(ctxNone, { attributes: true, attributeFilter: ['hidden'] });
+      syncCtx();
+    }
+
+    /* Goods chip: blue while goods are shown (for browsers without :has) */
+    const goods = document.getElementById('show-goods');
+    const chip = goods && goods.closest('.goods-chip');
+    if (chip) {
+      const sync = () => chip.classList.toggle('is-on', goods.checked);
+      goods.addEventListener('change', sync);
+      sync();
+      setTimeout(sync, 0); /* a saved plan can switch goods on at load */
+    }
+
+    /* 3D / Floor plan: the blue pill glides to the view you pick (not when moved with the
+       arrow keys) */
+    const viewTabs = [document.getElementById('tab-3d'), document.getElementById('tab-plan')];
+    if (viewTabs[0] && viewTabs[1]) {
+      let keyAt = 0;
+      viewTabs[0].parentElement.addEventListener('keydown', () => { keyAt = Date.now(); });
+      new MutationObserver((records) => {
+        records.forEach((record) => {
+          const tab = record.target;
+          if (tab.getAttribute('aria-selected') !== 'true' || record.oldValue === 'true') return;
+          if (Date.now() - keyAt < 300) return;
+          DR_MOTION.glide(viewTabs.find((other) => other !== tab), tab, '::before');
+        });
+      }).observe(viewTabs[0].parentElement, { attributes: true, attributeFilter: ['aria-selected'], attributeOldValue: true, subtree: true });
+    }
+
+    /* Hand over from the loading placeholder: the view on screen fades in */
+    const shown = document.querySelector('.app-canvas .view:not([hidden])');
+    const drawing = shown && shown.querySelector('#stage3d canvas, #plan-view');
+    if (drawing) DR_MOTION.reveal(drawing);
+
+    /* Drag bars: blue fill up to the handle, and the handle leans with the speed you
+       drag it (more for a faster drag), then settles upright */
+    const ranges = [...document.querySelectorAll('.app-page input[type=range]')];
+    const fillOf = (range) => {
+      const min = Number(range.min) || 0;
+      const max = Number(range.max) || 100;
+      const part = max > min ? (Number(range.value) - min) / (max - min) : 0;
+      range.style.setProperty('--fill', (Math.min(1, Math.max(0, part)) * 100).toFixed(2) + '%');
+    };
+    const fillAll = () => ranges.forEach(fillOf);
+    fillAll();
+    /* Values can also change from buttons (start over, suggestions): refresh after any tap */
+    document.addEventListener('click', () => requestAnimationFrame(fillAll), true);
+    document.addEventListener('change', () => requestAnimationFrame(fillAll), true);
+    ranges.forEach((range) => {
+      const MAX_LEAN = 24;
+      let lastValue = Number(range.value);
+      let lastTime = 0;
+      let lean = 0;
+      let push = 0;
+      let raf = 0;
+      const show = () => range.style.setProperty('--dr-tilt', lean.toFixed(2) + 'deg');
+      const settle = () => {
+        push *= 0.86;
+        lean += (push - lean) * 0.35;
+        if (Math.abs(lean) < 0.1 && Math.abs(push) < 0.1) {
+          lean = 0;
+          show();
+          raf = 0;
+          return;
+        }
+        show();
+        raf = requestAnimationFrame(settle);
+      };
+      range.addEventListener('input', () => {
+        fillOf(range);
+        const now = performance.now();
+        const span = (Number(range.max) - Number(range.min)) || 1;
+        const moved = ((Number(range.value) - lastValue) / span) * range.clientWidth; /* px */
+        const speed = lastTime ? moved / Math.max(16, now - lastTime) : 0; /* px per ms */
+        lastValue = Number(range.value);
+        lastTime = now;
+        if (DR_MOTION.reduce.matches) return;
+        push = Math.max(-MAX_LEAN, Math.min(MAX_LEAN, speed * 22));
+        if (!raf) raf = requestAnimationFrame(settle);
+      });
+      range.addEventListener('pointerdown', () => {
+        range.classList.add('is-grabbed');
+        lastValue = Number(range.value);
+        lastTime = 0;
+      });
+      const release = () => range.classList.remove('is-grabbed');
+      range.addEventListener('pointerup', release);
+      range.addEventListener('pointercancel', release);
+      range.addEventListener('blur', release);
+    });
+
+    /* Leaving without sending: layouts are not kept, so a layout someone has worked on
+       but not sent would be lost. Links inside the site ask first with our dialog;
+       closing or reloading the tab gets the browser's own "Leave site?" prompt. */
+    const leaveDialog = document.getElementById('leave-dialog');
+    let leaving = false;
+    let leaveTo = '';
+    /* The layout as it stands: racks, room, doors, blocked areas and goods */
+    const layoutKey = () => {
+      if (typeof state !== 'object') return '';
+      const room = [...document.querySelectorAll('#room-form input, #room-form select')]
+        .map((field) => (field.type === 'checkbox' ? field.checked : field.value));
+      return JSON.stringify([state.racks, state.shape, state.roomPts, state.obstacles, state.doors, state.goods, room]);
+    };
+    /* What counts as "not sent": the layout differs from how it was before the person's
+       first tap, or from the last layout they sent */
+    let baseline = null;
+    const remember = () => { if (baseline === null) baseline = layoutKey(); };
+    document.addEventListener('pointerdown', remember, true);
+    document.addEventListener('keydown', remember, true);
+    document.addEventListener('dr:quote-sent', () => { baseline = layoutKey(); });
+    const unsent = () => !leaving && baseline !== null && layoutKey() !== baseline;
+    const askBeforeLeaving = (href) => {
+      leaveTo = href;
+      if (!leaveDialog || typeof leaveDialog.showModal !== 'function') {
+        /* Very old browsers: a plain question instead of the dialog */
+        if (window.confirm('You haven\'t sent your layout. Leave without sending?')) {
+          leaving = true;
+          window.location.href = href;
+        }
+        return;
+      }
+      leaveDialog.showModal();
+      if (!DR_MOTION.reduce.matches) {
+        leaveDialog.animate(
+          [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }],
+          { duration: 200, easing: 'cubic-bezier(.23, 1, .32, 1)' }
+        );
+      }
+    };
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href]');
+      if (!link || event.defaultPrevented) return;
+      const href = link.getAttribute('href');
+      /* Email and phone links open another app: no need to ask, and no browser prompt */
+      if (/^(mailto|tel):/i.test(href)) {
+        leaving = true;
+        setTimeout(() => { leaving = false; }, 1000);
+        return;
+      }
+      if (link.target === '_blank' || link.hasAttribute('download') || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (link.pathname === window.location.pathname && link.hash) return; /* same page */
+      if (!unsent()) return;
+      event.preventDefault();
+      askBeforeLeaving(link.href);
+    }, true);
+    window.addEventListener('beforeunload', (event) => {
+      if (!unsent()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+    if (leaveDialog) {
+      leaveDialog.addEventListener('click', (event) => {
+        if (event.target === leaveDialog || event.target.closest('[data-leave-stay]')) leaveDialog.close();
+        if (event.target.closest('[data-leave-quote]')) leaveDialog.close();
+        if (event.target.closest('[data-leave-go]')) {
+          leaving = true;
+          leaveDialog.close();
+          window.location.href = leaveTo;
+        }
+      });
+    }
+
+    /* Phones: the step tabs stay pinned right under the view, whatever its height */
+    (function () {
+      const canvas = document.querySelector('.app-canvas');
+      if (!canvas || !('ResizeObserver' in window)) return;
+      let last = -1;
+      new ResizeObserver(() => {
+        const h = Math.round(canvas.getBoundingClientRect().height);
+        if (h === last) return;
+        last = h;
+        document.documentElement.style.setProperty('--dr-canvas-h', h + 'px');
+      }).observe(canvas);
+    })();
   })();
 })();
